@@ -6,7 +6,6 @@ import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.projectRoots.ProjectJdkTable;
 import com.intellij.openapi.projectRoots.Sdk;
 import com.siberika.idea.pascal.sdk.FPCSdkType;
-import org.apache.xmlbeans.impl.common.IOUtil;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -66,7 +65,9 @@ public final class PascalAppService {
         }
         try (InputStream data = PascalAppService.class.getResourceAsStream("/ipasdbg.pas");
              FileOutputStream os = new FileOutputStream(debugUnitFile)) {
-            IOUtil.copyCompletely(data, os);
+            if (data != null) {
+                data.transferTo(os);
+            }
         } catch (IOException e) {
             LOG.info("ERROR: failed to prepare debug unit file: " + e.getMessage());
         }
