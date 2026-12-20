@@ -128,7 +128,7 @@ public class TypeRenderersTable extends ListTableWithButtons<TypeRenderer> {
                 return super.isEnabled() && !getSelection().isEmpty();
             }
         };
-        AnActionButton pasteButton = new AnActionButton(ActionsBundle.message("action.EditorPaste.text"), AllIcons.Actions.Menu_paste) {
+        AnActionButton pasteButton = new AnActionButton(ActionsBundle.message("action.EditorPaste.text"), AllIcons.Actions.MenuPaste) {
             @Override
             public void actionPerformed(@NotNull AnActionEvent e) {
                 removeSelected();
