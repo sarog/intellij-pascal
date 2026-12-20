@@ -8,8 +8,10 @@ import com.intellij.ide.fileTemplates.FileTemplate;
 import com.intellij.ide.fileTemplates.FileTemplateManager;
 import com.intellij.ide.fileTemplates.FileTemplateUtil;
 import com.intellij.openapi.project.Project;
-import com.intellij.openapi.roots.impl.DirectoryIndex;
+import com.intellij.openapi.roots.ProjectFileIndex;
+import com.intellij.openapi.roots.ProjectRootManager;
 import com.intellij.openapi.util.Condition;
+import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.psi.PsiDirectory;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiFile;
@@ -49,7 +51,7 @@ public class CreateModuleAction extends CreateTemplateInPackageAction<PsiFile> {
 
     @Override
     protected boolean checkPackageExists(PsiDirectory directory) {
-        return DirectoryIndex.getInstance(directory.getProject()).getPackageName(directory.getVirtualFile()) != null;
+        return getPackageName(directory) != null;
     }
 
     @Override
@@ -71,7 +73,7 @@ public class CreateModuleAction extends CreateTemplateInPackageAction<PsiFile> {
     @Nullable
     @Override
     protected PsiFile doCreate(@NotNull PsiDirectory dir, String className, String templateName) throws IncorrectOperationException {
-        String packageName = DirectoryIndex.getInstance(dir.getProject()).getPackageName(dir.getVirtualFile());
+        String packageName = getPackageName(dir);
         try {
             return createClass(className, packageName, dir, templateName).getContainingFile();
         }
@@ -83,6 +85,26 @@ public class CreateModuleAction extends CreateTemplateInPackageAction<PsiFile> {
     private static PsiElement createClass(String className, String packageName, @NotNull PsiDirectory directory, final String templateName)
             throws Exception {
         return createClass(className, packageName, directory, templateName, CreateClassAction.class.getClassLoader());
+    }
+
+    /**
+     * Replaces DirectoryIndex.getPackageName(VirtualFile) removed from the platform in 2024+:
+     * computes the package name of the directory from its enclosing source root.
+     */
+    @Nullable
+    private static String getPackageName(@NotNull PsiDirectory directory) {
+        ProjectFileIndex fileIndex = ProjectRootManager.getInstance(directory.getProject()).getFileIndex();
+        VirtualFile sourceRoot = fileIndex.getSourceRootForFile(directory.getVirtualFile());
+        if (sourceRoot == null) {
+            return null;
+        }
+        String rootPath = sourceRoot.getPath();
+        String path = directory.getVirtualFile().getPath();
+        String relative = path.substring(rootPath.length());
+        if (relative.startsWith("/")) {
+            relative = relative.substring(1);
+        }
+        return relative.replace('/', '.');
     }
 
     private static PsiElement createClass(String className, String packageName, PsiDirectory directory, String templateName, @Nullable java.lang.ClassLoader classLoader)
