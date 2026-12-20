@@ -428,24 +428,11 @@
     <depends optional="true" config-file="plugin-java.xml">com.intellij.modules.java</depends>
     <depends optional="true" config-file="plugin-debug.xml">com.intellij.modules.xdebugger</depends>
 
-    <application-components>
-        <component>
-            <implementation-class>com.siberika.idea.pascal.PascalAppService</implementation-class>
-        </component>
-    </application-components>
     <module-components>
         <component>
             <implementation-class>com.siberika.idea.pascal.module.ModuleService</implementation-class>
         </component>
     </module-components>
-    <project-components>
-        <component>
-            <implementation-class>com.siberika.idea.pascal.module.PascalProjectService</implementation-class>
-        </component>
-        <component>
-            <implementation-class>com.siberika.idea.pascal.ide.intention.GotoSuperAction</implementation-class>
-        </component>
-    </project-components>
 
     <actions>
         <action id="Pascal.NewHPascalModule" class="com.siberika.idea.pascal.ide.actions.CreateModuleAction"
@@ -471,6 +458,9 @@
     </actions>
 
     <extensions defaultExtensionNs="com.intellij">
+        <applicationService serviceImplementation="com.siberika.idea.pascal.PascalAppService"/>
+        <projectService serviceImplementation="com.siberika.idea.pascal.module.PascalProjectService"/>
+        <notificationGroup id="I-Pascal" displayType="BALLOON"/>
         <fileTypeFactory implementation="com.siberika.idea.pascal.PascalFileTypeFactory"/>
         <lang.parserDefinition language="Pascal" implementationClass="com.siberika.idea.pascal.PascalParserDefinition"/>
         <lang.syntaxHighlighterFactory key="Pascal" language="Pascal" implementationClass="com.siberika.idea.pascal.editor.highlighter.PascalSyntaxHighlighterFactory" />
