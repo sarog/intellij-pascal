@@ -1,9 +1,7 @@
 package com.siberika.idea.pascal.ide.actions;
 
 import com.intellij.codeInsight.intention.impl.BaseIntentionAction;
-import com.intellij.ide.DataManager;
-import com.intellij.openapi.actionSystem.AnActionEvent;
-import com.intellij.openapi.actionSystem.DataContext;
+import com.intellij.openapi.actionSystem.ActionManager;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.module.Module;
@@ -69,14 +67,10 @@ public class UsesActions {
 
         @Override
         public void invoke(@NotNull Project project, Editor editor, PsiFile file) throws IncorrectOperationException {
-            final DataContext dataContext = DataManager.getInstance().getDataContext(editor.getComponent());
             final CreateModuleAction act = new CreateModuleAction();
-            final AnActionEvent ev = AnActionEvent.createFromAnAction(act, null, EDITOR_POPUP, dataContext);
-            ApplicationManager.getApplication().invokeLater(new Runnable() {
-                @Override
-                public void run() {
-                    act.actionPerformed(ev);
-                }
+            ApplicationManager.getApplication().invokeLater(() -> {
+                // Compatible with 243-263:
+                ActionManager.getInstance().tryToExecute(act, null, editor.getComponent(), EDITOR_POPUP, true);
             });
         }
 

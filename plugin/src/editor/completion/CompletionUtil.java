@@ -7,12 +7,9 @@ import com.intellij.codeInsight.completion.InsertionContext;
 import com.intellij.codeInsight.completion.PrioritizedLookupElement;
 import com.intellij.codeInsight.lookup.LookupElement;
 import com.intellij.codeInsight.lookup.LookupElementBuilder;
-import com.intellij.ide.DataManager;
 import com.intellij.lang.ASTNode;
 import com.intellij.openapi.actionSystem.ActionManager;
 import com.intellij.openapi.actionSystem.AnAction;
-import com.intellij.openapi.actionSystem.AnActionEvent;
-import com.intellij.openapi.actionSystem.DataContext;
 import com.intellij.openapi.editor.Editor;
 import com.intellij.openapi.project.Project;
 import com.intellij.openapi.util.io.FileUtilRt;
@@ -424,8 +421,8 @@ class CompletionUtil {
         if (content != null) {
             DocUtil.adjustDocument(editor, editor.getCaretModel().getOffset(), content);
             AnAction act = ActionManager.getInstance().getAction("ParameterInfo");
-            DataContext dataContext = DataManager.getInstance().getDataContext(editor.getContentComponent());
-            act.actionPerformed(new AnActionEvent(null, dataContext, "", act.getTemplatePresentation(), ActionManager.getInstance(), 0));
+            // Compatible with 243-263:
+            ActionManager.getInstance().tryToExecute(act, null, editor.getContentComponent(), "", true);
         }
     }
 
