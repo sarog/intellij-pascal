@@ -20,7 +20,7 @@ type
         class operator := (right: TIntArray): TMyRec;
     end;
 
-    operator Explicit(AVariant: Single) z: Single;
+    operator <error descr="< expected, got 'Explicit'">Explicit</error>(AVariant: Single) z: Single<error descr="'=' expected, got ';'">;</error>
 
 implementation
 
