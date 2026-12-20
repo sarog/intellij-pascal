@@ -3,7 +3,6 @@ package com.siberika.idea.pascal.debugger.settings;
 import com.intellij.execution.util.ListTableWithButtons;
 import com.intellij.execution.util.StringWithNewLinesCellEditor;
 import com.intellij.icons.AllIcons;
-import com.intellij.idea.ActionsBundle;
 import com.intellij.openapi.actionSystem.AnActionEvent;
 import com.intellij.openapi.ide.CopyPasteManager;
 import com.intellij.openapi.util.text.StringUtil;
@@ -21,6 +20,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class TypeRenderersTable extends ListTableWithButtons<TypeRenderer> {
+
     public TypeRenderersTable() {
         getTableView().getEmptyText().setText(PascalBundle.message("debug.settings.typeRenderers.empty"));
     }
@@ -28,6 +28,7 @@ public class TypeRenderersTable extends ListTableWithButtons<TypeRenderer> {
     @Override
     protected ListTableModel createListModel() {
         final ColumnInfo name = new ElementsColumnInfoBase<TypeRenderer>(PascalBundle.message("debug.settings.typeRenderers.type")) {
+
             @Override
             public String valueOf(TypeRenderer TypeRenderer) {
                 return TypeRenderer.getType();
@@ -54,6 +55,7 @@ public class TypeRenderersTable extends ListTableWithButtons<TypeRenderer> {
         };
 
         final ColumnInfo value = new ElementsColumnInfoBase<TypeRenderer>(PascalBundle.message("debug.settings.typeRenderers.value")) {
+
             @Override
             public String valueOf(TypeRenderer typeRenderer) {
                 return typeRenderer.getValue();
@@ -108,7 +110,8 @@ public class TypeRenderersTable extends ListTableWithButtons<TypeRenderer> {
     @NotNull
     @Override
     protected AnActionButton[] createExtraActions() {
-        AnActionButton copyButton = new AnActionButton(ActionsBundle.message("action.EditorCopy.text"), AllIcons.Actions.Copy) {
+        AnActionButton copyButton = new AnActionButton(PascalBundle.message("type.renderers.copy"), AllIcons.Actions.Copy) {
+
             @Override
             public void actionPerformed(@NotNull AnActionEvent e) {
                 stopEditing();
@@ -118,7 +121,7 @@ public class TypeRenderersTable extends ListTableWithButtons<TypeRenderer> {
                     if (isEmpty(TypeRenderer)) continue;
                     if (sb.length() > 0) sb.append('\n');
                     sb.append(StringUtil.escapeChar(TypeRenderer.getType(), '=')).append('=')
-                            .append(StringUtil.escapeChar(TypeRenderer.getValue(), '='));
+                        .append(StringUtil.escapeChar(TypeRenderer.getValue(), '='));
                 }
                 CopyPasteManager.getInstance().setContents(new StringSelection(sb.toString()));
             }
@@ -128,7 +131,8 @@ public class TypeRenderersTable extends ListTableWithButtons<TypeRenderer> {
                 return super.isEnabled() && !getSelection().isEmpty();
             }
         };
-        AnActionButton pasteButton = new AnActionButton(ActionsBundle.message("action.EditorPaste.text"), AllIcons.Actions.MenuPaste) {
+        AnActionButton pasteButton = new AnActionButton(PascalBundle.message("type.renderers.paste"), AllIcons.Actions.MenuPaste) {
+
             @Override
             public void actionPerformed(@NotNull AnActionEvent e) {
                 removeSelected();
@@ -143,10 +147,10 @@ public class TypeRenderersTable extends ListTableWithButtons<TypeRenderer> {
                     while (pos > 0 && line.charAt(pos - 1) == '\\') {
                         pos = line.indexOf('=', pos + 1);
                     }
-                    line = line.replaceAll("[\\\\]{1}","\\\\\\\\");
+                    line = line.replaceAll("[\\\\]{1}", "\\\\\\\\");
                     parsed.add(new TypeRenderer(
-                            StringUtil.unescapeStringCharacters(line.substring(0, pos)),
-                            StringUtil.unescapeStringCharacters(line.substring(pos + 1))
+                        StringUtil.unescapeStringCharacters(line.substring(0, pos)),
+                        StringUtil.unescapeStringCharacters(line.substring(pos + 1))
                     ));
                 }
                 List<TypeRenderer> typeRenderers = new ArrayList<>(getTypeRenderers());
