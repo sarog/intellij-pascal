@@ -154,7 +154,7 @@ public abstract class PascalExportedRoutineImpl extends PasStubScopeImpl<PasExpo
             return stub.isFunction();
         }
         if (!helper.isFlagInit(Flag.FUNCTION)) {
-            helper.setFlag(Flag.FUNCTION, findChildByFilter(RoutineUtil.FUNCTION_KEYWORDS) != null);
+            helper.setFlag(Flag.FUNCTION, RoutineUtil.findChildByFilter(this, RoutineUtil.FUNCTION_KEYWORDS) != null);
         }
         return helper.isFlagSet(Flag.FUNCTION);
     }

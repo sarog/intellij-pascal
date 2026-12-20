@@ -40,6 +40,19 @@ public class RoutineUtil {
 
     static final TokenSet FUNCTION_KEYWORDS = TokenSet.create(PasTypes.FUNCTION, PasTypes.OPERATOR);
 
+    /**
+     * Replaces PsiTreeUtil.findChildByFilter(TokenSet) removed from the platform in 2024+:
+     * returns the first direct child of the parent whose element type is contained in the filter.
+     */
+    static PsiElement findChildByFilter(PsiElement parent, TokenSet filter) {
+        for (PsiElement child = parent.getFirstChild(); child != null; child = child.getNextSibling()) {
+            if (filter.contains(child.getNode().getElementType())) {
+                return child;
+            }
+        }
+        return null;
+    }
+
     private static final Pattern PATTERN_CONSTRAINT = Pattern.compile(":\\s*\\w+");
 
     static String calcKey(PascalRoutine routine) {

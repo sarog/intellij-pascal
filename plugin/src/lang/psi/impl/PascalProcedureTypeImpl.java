@@ -41,7 +41,7 @@ public abstract class PascalProcedureTypeImpl extends PascalPsiElementImpl imple
     @Override
     public boolean isFunction() {
         if (null == isFunction) {
-            isFunction = findChildByFilter(RoutineUtil.FUNCTION_KEYWORDS) != null;
+            isFunction = RoutineUtil.findChildByFilter(this, RoutineUtil.FUNCTION_KEYWORDS) != null;
         }
         return isFunction;
     }
