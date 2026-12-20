@@ -65,6 +65,7 @@ public abstract class CollectionNavigationHandler<T extends PsiElement> implemen
     }
 
     private class TargetsUpdater extends BackgroundUpdaterTask {
+
         @NotNull
         private final PsiElement element;
         private final boolean navigateIfSingleResult;
