@@ -30,6 +30,7 @@ public class PostStartupActivity implements StartupActivity {
 
     @Override
     public void runActivity(@NotNull Project project) {
+        PascalAppService.getInstance();
         if (ModuleUtil.hasPascalModules(project)) {
             Notifications.Bus.notify(new Notification(PascalAppService.PASCAL_NOTIFICATION_GROUP, PascalBundle.message("app.welcome.title"),
                     PascalBundle.message("app.welcome.text"), NotificationType.INFORMATION,

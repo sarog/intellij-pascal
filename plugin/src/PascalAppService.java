@@ -1,8 +1,7 @@
 package com.siberika.idea.pascal;
 
-import com.intellij.notification.NotificationDisplayType;
-import com.intellij.notification.NotificationGroup;
-import com.intellij.openapi.components.ApplicationComponent;
+import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.components.Service;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.projectRoots.ProjectJdkTable;
 import com.intellij.openapi.projectRoots.Sdk;
@@ -20,7 +19,8 @@ import java.nio.file.Files;
  * Author: George Bakhtadze
  * Date: 30/11/2015
  */
-public class PascalAppService implements ApplicationComponent {
+@Service(Service.Level.APP)
+public final class PascalAppService {
 
     private static final Logger LOG = Logger.getInstance(PascalAppService.class);
 
@@ -29,15 +29,12 @@ public class PascalAppService implements ApplicationComponent {
     private File debugUnitFile;
     private File debugUnitDir;
 
-    @Override
-    public void initComponent() {
-        new NotificationGroup(PASCAL_NOTIFICATION_GROUP, NotificationDisplayType.BALLOON, true);
+    public PascalAppService() {
         initDebugUnit();
     }
 
-    @Override
-    public void disposeComponent() {
-
+    public static PascalAppService getInstance() {
+        return ApplicationManager.getApplication().getService(PascalAppService.class);
     }
 
     @NotNull
