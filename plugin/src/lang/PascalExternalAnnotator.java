@@ -65,7 +65,7 @@ public class PascalExternalAnnotator extends ExternalAnnotator<PascalAnnotatorIn
         final PascalSdkData sdkData = isPascalSdk(sdk) ? BasePascalSdkType.getAdditionalData(sdk) : null;
         String family = sdkData != null ? sdkData.getString(PascalSdkData.Keys.COMPILER_FAMILY) : null;
         PascalBackendCompiler compiler = family != null ? PascalBackendCompiler.getCompiler(PascalCompilerFamily.of(family), CompilerMessager.NO_OP_MESSAGER) : null;
-        File tempDir = module.getComponent(ModuleService.class).getSyntaxCheckTempDir();
+        File tempDir = ModuleService.getInstance(module).getSyntaxCheckTempDir();
         final ArrayList<String> commandLine = new ArrayList<>();
         final boolean perform = (compiler != null) && compiler.createSyntaxCheckCommandImpl(sdk.getHomePath(), collectedInfo.getFile().getVirtualFile().getPath(), sdkData,
                 collectSourcePaths(sdk, module), commandLine, tempDir.getAbsolutePath());

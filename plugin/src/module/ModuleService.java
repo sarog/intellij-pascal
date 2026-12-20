@@ -33,6 +33,9 @@ public class ModuleService implements ModuleComponent {
 
     private static final ModuleService INSTANCE_DEFAULT = new ModuleService();
 
+    // Fallback for modules without a working ModuleComponentManager entry (e.g. light test modules in 263)
+    private static final Map<Module, ModuleService> INSTANCES = new ConcurrentHashMap<>();
+
     private static final long CACHE_TTL_MS = 30000;
 
     private final Map<Object, SmartPsiElementPointer> cache = new ConcurrentHashMap<>();
@@ -49,7 +52,15 @@ public class ModuleService implements ModuleComponent {
 
     public static ModuleService getInstance(@Nullable Module module) {
         if (module != null) {
-            return module.getComponent(ModuleService.class);
+            ModuleService ms = module.getComponent(ModuleService.class);
+            if (ms == null) {
+                ms = INSTANCES.computeIfAbsent(module, m -> {
+                    ModuleService created = new ModuleService();
+                    created.initComponent();
+                    return created;
+                });
+            }
+            return ms;
         } else {
             return INSTANCE_DEFAULT;
         }

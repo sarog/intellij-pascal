@@ -165,7 +165,7 @@ public class PPUDecompilerCache implements PascalCachingUnitDecompiler {
     }
 
     VirtualFile retrieveFile(Module module, String unitName) {
-        return module.getComponent(ModuleService.class).getFileByUnitName(unitName);
+        return ModuleService.getInstance(module).getFileByUnitName(unitName);
     }
 
     // TODO: use full file name as key to avoid using wrong file in case of .ppu with the same name in different modules
