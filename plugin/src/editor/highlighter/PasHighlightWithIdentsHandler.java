@@ -40,12 +40,12 @@ public class PasHighlightWithIdentsHandler extends HighlightUsagesHandlerBase<Ps
     }
 
     @Override
-    protected void selectTargets(List<PsiElement> targets, Consumer<List<PsiElement>> selectionConsumer) {
+    protected void selectTargets(List<? extends PsiElement> targets, Consumer<? super List<? extends PsiElement>> selectionConsumer) {
         selectionConsumer.consume(targets);
     }
 
     @Override
-    public void computeUsages(List<PsiElement> targets) {
+    public void computeUsages(List<? extends PsiElement> targets) {
         PasWithStatement with;
         PsiElement expr = null;
         if (target.getParent() instanceof PasWithStatement) {

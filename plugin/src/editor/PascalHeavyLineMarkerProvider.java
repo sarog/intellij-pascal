@@ -39,7 +39,7 @@ public class PascalHeavyLineMarkerProvider implements LineMarkerProvider {
     }
 
     @Override
-    public void collectSlowLineMarkers(@NotNull List<PsiElement> elements, @NotNull Collection<LineMarkerInfo> result) {
+    public void collectSlowLineMarkers(@NotNull List<? extends PsiElement> elements, @NotNull Collection<? super LineMarkerInfo<?>> result) {
         ApplicationManager.getApplication().assertReadAccessAllowed();
         List<Computable<List<LineMarkerInfo>>> tasks = new ArrayList<>();
         Processor<? super PasEntityScope> consumer = (Processor<PasEntityScope>) descending -> false;

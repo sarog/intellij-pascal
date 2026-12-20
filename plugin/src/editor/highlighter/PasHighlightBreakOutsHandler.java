@@ -39,12 +39,12 @@ public class PasHighlightBreakOutsHandler extends HighlightUsagesHandlerBase<Psi
     }
 
     @Override
-    protected void selectTargets(List<PsiElement> targets, Consumer<List<PsiElement>> selectionConsumer) {
+    protected void selectTargets(List<? extends PsiElement> targets, Consumer<? super List<? extends PsiElement>> selectionConsumer) {
         selectionConsumer.consume(targets);
     }
 
     @Override
-    public void computeUsages(List<PsiElement> targets) {
+    public void computeUsages(List<? extends PsiElement> targets) {
         PsiElement parent = target.getParent();
         if (!(parent instanceof PasBreakStatement) && !(parent instanceof PasContinueStatement)) {
             return;
