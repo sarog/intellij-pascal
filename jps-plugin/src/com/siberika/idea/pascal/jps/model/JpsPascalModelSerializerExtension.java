@@ -29,10 +29,6 @@ public class JpsPascalModelSerializerExtension extends JpsModelSerializerExtensi
             public JpsSimpleElement<ParamMap> loadProperties(@Nullable Element componentElement) {
                 return JpsElementFactory.getInstance().createSimpleElement(new ParamMap());
             }
-
-            @Override
-            public void saveProperties(@NotNull JpsSimpleElement<ParamMap> properties, @NotNull Element componentElement) {
-            }
         });
     }
 
