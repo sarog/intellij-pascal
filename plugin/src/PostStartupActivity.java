@@ -1,9 +1,8 @@
 package com.siberika.idea.pascal;
 
-import com.intellij.notification.Notification;
+import com.intellij.notification.NotificationGroupManager;
 import com.intellij.notification.NotificationListener;
 import com.intellij.notification.NotificationType;
-import com.intellij.notification.Notifications;
 import com.intellij.openapi.actionSystem.KeyboardShortcut;
 import com.intellij.openapi.actionSystem.Shortcut;
 import com.intellij.openapi.diagnostic.Logger;
@@ -32,9 +31,11 @@ public class PostStartupActivity implements StartupActivity {
     public void runActivity(@NotNull Project project) {
         PascalAppService.getInstance();
         if (ModuleUtil.hasPascalModules(project)) {
-            Notifications.Bus.notify(new Notification(PascalAppService.PASCAL_NOTIFICATION_GROUP, PascalBundle.message("app.welcome.title"),
-                    PascalBundle.message("app.welcome.text"), NotificationType.INFORMATION,
-                    new NotificationListener.UrlOpeningListener(true)));
+            NotificationGroupManager.getInstance().getNotificationGroup(PascalAppService.PASCAL_NOTIFICATION_GROUP)
+                    .createNotification(PascalBundle.message("app.welcome.title"),
+                            PascalBundle.message("app.welcome.text"), NotificationType.INFORMATION,
+                            new NotificationListener.UrlOpeningListener(true))
+                    .notify(project);
             setupShortcuts();
         }
     }

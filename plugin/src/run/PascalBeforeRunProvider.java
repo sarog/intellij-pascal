@@ -6,9 +6,8 @@ import com.intellij.execution.Executor;
 import com.intellij.execution.configurations.RunConfiguration;
 import com.intellij.execution.executors.DefaultDebugExecutor;
 import com.intellij.execution.runners.ExecutionEnvironment;
-import com.intellij.notification.Notification;
+import com.intellij.notification.NotificationGroupManager;
 import com.intellij.notification.NotificationType;
-import com.intellij.notification.Notifications;
 import com.intellij.openapi.actionSystem.DataContext;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.module.Module;
@@ -127,8 +126,10 @@ public class PascalBeforeRunProvider extends BeforeRunTaskProvider<PascalBeforeR
                 File exe = new File(exeDir, programName + ((ext != null ? ("." + ext) : "")));
                 if (exe.isFile()) {
                     if (!exe.delete()) {
-                        Notifications.Bus.notify(new Notification(PascalAppService.PASCAL_NOTIFICATION_GROUP, PascalBundle.message("before.run.title"),
-                                PascalBundle.message("before.run.delete.fail", exe.getAbsolutePath()), NotificationType.WARNING));
+                        NotificationGroupManager.getInstance().getNotificationGroup(PascalAppService.PASCAL_NOTIFICATION_GROUP)
+                            .createNotification(PascalBundle.message("before.run.title"),
+                                PascalBundle.message("before.run.delete.fail", exe.getAbsolutePath()), NotificationType.WARNING)
+                            .notify(module.getProject());
                     }
                 }
             }
