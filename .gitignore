@@ -2,3 +2,9 @@ out
 gen
 _PascalLexer.java
 jflex.log
+
+.gradle
+build
+.intellijPlatform
+.idea
+*.iml
