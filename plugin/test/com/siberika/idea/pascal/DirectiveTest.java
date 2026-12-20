@@ -1,15 +1,13 @@
 package com.siberika.idea.pascal;
 
 import com.intellij.openapi.projectRoots.Sdk;
+import com.intellij.openapi.projectRoots.impl.ProjectJdkImpl;
 import com.intellij.testFramework.LightProjectDescriptor;
-import com.intellij.testFramework.fixtures.LightPlatformCodeInsightFixtureTestCase;
 import com.siberika.idea.pascal.sdk.FPCSdkType;
 import org.jetbrains.annotations.Nullable;
 
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+public class DirectiveTest extends PascalLightCodeInsightFixtureTestCase {
 
-public class DirectiveTest extends LightPlatformCodeInsightFixtureTestCase {
     @Override
     protected String getTestDataPath() {
         return "testData/directive";
@@ -23,7 +21,7 @@ public class DirectiveTest extends LightPlatformCodeInsightFixtureTestCase {
     public void testDirective() {
         myFixture.configureByFiles("compilerDirective.pas");
         CompletionTest.checkCompletionContains(myFixture,
-                "$A ", "$A8", "$DEFINE", "$ELSE", "$IFDEF ", "$IFOPT ", "$INCLUDE ", "$INLINE ", "$Q+", "$R-", "$WARN ");
+            "$A ", "$A8", "$DEFINE", "$ELSE", "$IFDEF ", "$IFOPT ", "$INCLUDE ", "$INLINE ", "$Q+", "$R-", "$WARN ");
     }
 
     public void testDefine() {
@@ -34,14 +32,11 @@ public class DirectiveTest extends LightPlatformCodeInsightFixtureTestCase {
     private static Sdk mockPascalSdk = createSdk();
 
     private static Sdk createSdk() {
-        Sdk sdk = mock(Sdk.class);
-        FPCSdkType sdkType = new FPCSdkType();
-        when(sdk.getSdkType()).thenReturn(sdkType);
-        when(sdk.getVersionString()).thenReturn("2.2.0");
-        return sdk;
+        return new ProjectJdkImpl("FPC 2.2.0", new FPCSdkType(), "", "2.2.0");
     }
 
     private static class PascalProjectDescriptor extends LightProjectDescriptor {
+
         @Nullable
         @Override
         public Sdk getSdk() {

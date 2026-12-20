@@ -1,7 +1,6 @@
 package com.siberika.idea.pascal;
 
 import com.intellij.psi.PsiElement;
-import com.intellij.testFramework.fixtures.LightPlatformCodeInsightFixtureTestCase;
 import com.siberika.idea.pascal.ide.actions.SectionToggle;
 import com.siberika.idea.pascal.lang.psi.PasRoutineImplDeclNested1;
 import com.siberika.idea.pascal.lang.psi.PascalNamedElement;
@@ -16,7 +15,8 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 
-public class SectionToggleTest extends LightPlatformCodeInsightFixtureTestCase {
+public class SectionToggleTest extends PascalLightCodeInsightFixtureTestCase {
+
     @Override
     protected String getTestDataPath() {
         return "testData/misc";
@@ -63,11 +63,13 @@ public class SectionToggleTest extends LightPlatformCodeInsightFixtureTestCase {
     private void doTestSectionToggle(List<PascalNamedElement> symbols, boolean strict) {
         Collection<PasExportedRoutineImpl> decls = getDecls(symbols);
         List<PascalRoutine> impls = new ArrayList<PascalRoutine>();
+
         for (PascalNamedElement symbol : symbols) {
             if (symbol instanceof PasRoutineImplDeclNested1) {
                 impls.add((PascalRoutine) symbol);
             }
         }
+
         for (PasExportedRoutineImpl decl : decls) {
             boolean invalid = isInvalid(decl);
             PascalRoutine impl = (PascalRoutine) SectionToggle.retrieveImplementation(decl, strict);

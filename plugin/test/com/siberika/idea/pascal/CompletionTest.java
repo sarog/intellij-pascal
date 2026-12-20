@@ -6,7 +6,6 @@ import com.intellij.openapi.editor.Caret;
 import com.intellij.openapi.editor.CaretModel;
 import com.intellij.psi.PsiElement;
 import com.intellij.testFramework.fixtures.CodeInsightTestFixture;
-import com.intellij.testFramework.fixtures.LightPlatformCodeInsightFixtureTestCase;
 import com.intellij.xdebugger.XDebuggerUtil;
 import com.siberika.idea.pascal.lang.parser.NamespaceRec;
 import com.siberika.idea.pascal.lang.psi.PasEntityScope;
@@ -23,7 +22,8 @@ import java.util.EnumSet;
 import java.util.List;
 import java.util.TreeSet;
 
-public class CompletionTest extends LightPlatformCodeInsightFixtureTestCase {
+public class CompletionTest extends PascalLightCodeInsightFixtureTestCase {
+
     @Override
     protected String getTestDataPath() {
         return "testData/completion";
@@ -46,28 +46,28 @@ public class CompletionTest extends LightPlatformCodeInsightFixtureTestCase {
         checkCompletion(myFixture, "program", "package");
     }
 
-    private void checkCompletion(CodeInsightTestFixture myFixture, String...expected) {
+    private void checkCompletion(CodeInsightTestFixture myFixture, String... expected) {
         myFixture.complete(CompletionType.BASIC, 1);
         List<String> strings = myFixture.getLookupElementStrings();
         assertTrue(strings != null);
         assertEquals(new TreeSet<String>(Arrays.asList(expected)), new TreeSet<String>(strings));
     }
 
-    public static void checkCompletionContains(CodeInsightTestFixture myFixture, String...expected) {
+    public static void checkCompletionContains(CodeInsightTestFixture myFixture, String... expected) {
         myFixture.completeBasic();
         List<String> strings = myFixture.getLookupElementStrings();
         assertTrue(strings != null);
         checkContains(strings, expected, "\nMust present: ");
     }
 
-    private void checkCompletionContainsAllCarets(CodeInsightTestFixture myFixture, String...expected) {
+    private void checkCompletionContainsAllCarets(CodeInsightTestFixture myFixture, String... expected) {
         List<List<String>> strings = completeBasicAllCarets(myFixture);
         for (int i = 0; i < strings.size(); i++) {
-            checkContains(strings.get(i), expected, String.format("\nCaret #%d, must present: ", strings.size()-i));
+            checkContains(strings.get(i), expected, String.format("\nCaret #%d, must present: ", strings.size() - i));
         }
     }
 
-    private void checkCompletionMatchCarets(CodeInsightTestFixture myFixture, String...expected) {
+    private void checkCompletionMatchCarets(CodeInsightTestFixture myFixture, String... expected) {
         List<List<String>> strings = completeBasicAllCarets(myFixture);
         assertEquals(expected.length, strings.size());
         for (int i = 0; i < strings.size(); i++) {
@@ -75,7 +75,7 @@ public class CompletionTest extends LightPlatformCodeInsightFixtureTestCase {
             List<String> actual = strings.get(i);
             assertTrue(String.format("\nCaret #%d expected match %s, actual: %s",
                     strings.size() - i, exp, actual.isEmpty() ? "<empty>" : actual.get(0)),
-                    (actual.size() == 1) && exp.equalsIgnoreCase(actual.get(0)));
+                (actual.size() == 1) && exp.equalsIgnoreCase(actual.get(0)));
         }
     }
 
@@ -86,7 +86,7 @@ public class CompletionTest extends LightPlatformCodeInsightFixtureTestCase {
         assertTrue(String.format(prefix + "%s\nLack of: %s", exp, lacking), strings.containsAll(exp));
     }
 
-    public static void checkCompletionNotContains(CodeInsightTestFixture myFixture, String...unexpected) {
+    public static void checkCompletionNotContains(CodeInsightTestFixture myFixture, String... unexpected) {
         completeBasicAllCarets(myFixture);
         List<String> strings = myFixture.getLookupElementStrings();
         assertTrue(strings != null);
@@ -146,7 +146,7 @@ public class CompletionTest extends LightPlatformCodeInsightFixtureTestCase {
     public void testUnitDeclSection() {
         myFixture.configureByFiles("unitDeclSection.pas");
         checkCompletion(myFixture, "const", "type", "var", "threadvar", "resourcestring",
-                "procedure", "function", "uses");
+            "procedure", "function", "uses");
         myFixture.type('v');
         checkCompletion(myFixture, "var", "threadvar");
     }
@@ -154,8 +154,8 @@ public class CompletionTest extends LightPlatformCodeInsightFixtureTestCase {
     public void testUnitDeclSectionImpl() {
         myFixture.configureByFiles("unitDeclSectionImpl.pas");
         checkCompletion(myFixture, "const", "type", "var", "threadvar", "resourcestring",
-                "procedure", "function", "constructor", "destructor",
-                "uses", "begin  ", "initialization", "finalization");
+            "procedure", "function", "constructor", "destructor",
+            "uses", "begin  ", "initialization", "finalization");
         myFixture.type('v');
         checkCompletion(myFixture, "var", "threadvar");
     }
@@ -163,7 +163,7 @@ public class CompletionTest extends LightPlatformCodeInsightFixtureTestCase {
     public void testModuleSection() {
         myFixture.configureByFiles("moduleSection.pas");
         checkCompletion(myFixture, "const", "type", "var", "threadvar", "resourcestring",
-                "procedure", "function", "constructor", "destructor", "uses", "begin  ");
+            "procedure", "function", "constructor", "destructor", "uses", "begin  ");
         myFixture.type('d');
         checkCompletion(myFixture, "destructor", "procedure", "threadvar");
     }
@@ -171,7 +171,7 @@ public class CompletionTest extends LightPlatformCodeInsightFixtureTestCase {
     public void testModuleSectionWithUses() {
         myFixture.configureByFiles("moduleSectionWithUses.pas");
         checkCompletion(myFixture, "const", "type", "var", "threadvar", "resourcestring",
-                "procedure", "function", "constructor", "destructor", "begin  ");
+            "procedure", "function", "constructor", "destructor", "begin  ");
         myFixture.type('i');
         checkCompletion(myFixture, "function", "resourcestring", "begin  ");
     }
@@ -179,8 +179,8 @@ public class CompletionTest extends LightPlatformCodeInsightFixtureTestCase {
     public void testRoutineHead() {
         myFixture.configureByFiles("routineHead.pas");
         checkCompletion(myFixture, "assembler", "cdecl", "deprecated", "experimental",
-                "export", "inline", "library", "overload", "pascal", "platform",
-                "register", "safecall", "stdcall", "begin");
+            "export", "inline", "library", "overload", "pascal", "platform",
+            "register", "safecall", "stdcall", "begin");
     }
 
     public void testRoutineBlock() {
@@ -208,9 +208,9 @@ public class CompletionTest extends LightPlatformCodeInsightFixtureTestCase {
     public void testMethodDirectivesIntf() {
         myFixture.configureByFiles("methodDirectivesIntf.pas");
         checkCompletion(myFixture, "assembler", "cdecl", "deprecated", "experimental",
-                "export", "final", "inline", "library", "message", "overload", "pascal", "platform",
-                "register", "safecall", "static", "stdcall",
-                "abstract", "dynamic", "override", "reintroduce", "virtual");
+            "export", "final", "inline", "library", "message", "overload", "pascal", "platform",
+            "register", "safecall", "static", "stdcall",
+            "abstract", "dynamic", "override", "reintroduce", "virtual");
         myFixture.type('v');
         checkCompletionContains(myFixture, "virtual", "overload", "override");
     }
@@ -218,8 +218,8 @@ public class CompletionTest extends LightPlatformCodeInsightFixtureTestCase {
     public void testStructIntf() {
         myFixture.configureByFiles("structIntf.pas");
         checkCompletion(myFixture, "const", "type", "var", "procedure", "function", "constructor", "destructor",
-                "strict private", "strict protected", "private", "protected", "public", "published", "automated",
-                "class ", "operator", "property", "end");
+            "strict private", "strict protected", "private", "protected", "public", "published", "automated",
+            "class ", "operator", "property", "end");
         myFixture.type('v');
         checkCompletion(myFixture, "var", "private", "strict private");
     }
@@ -244,8 +244,8 @@ public class CompletionTest extends LightPlatformCodeInsightFixtureTestCase {
     public void testStructured() {
         myFixture.configureByFiles("structured.pas");
         checkCompletion(myFixture, "strict private", "strict protected", "private", "protected", "public", "published", "automated",
-                "const", "type", "var", "procedure", "function", "constructor", "destructor",
-                "class ", "operator", "property", "end");
+            "const", "type", "var", "procedure", "function", "constructor", "destructor",
+            "class ", "operator", "property", "end");
         myFixture.type('a');
         checkCompletion(myFixture, "automated", "private", "strict private", "class ", "operator", "var");
     }
@@ -253,7 +253,7 @@ public class CompletionTest extends LightPlatformCodeInsightFixtureTestCase {
     public void testTypeIdInVarDecl() {
         myFixture.configureByFiles("typeId.pas");
         checkCompletionContains(myFixture, "TTest", "TRec2", "typeId",
-                "record", "packed record", "set", "file", "array", "packed array[");
+            "record", "packed record", "set", "file", "array", "packed array[");
         myFixture.type("re");
         checkCompletionContains(myFixture, "TRec2", "record");
     }
@@ -266,8 +266,8 @@ public class CompletionTest extends LightPlatformCodeInsightFixtureTestCase {
     public void testStatement() {
         myFixture.configureByFiles("statement.pas");
         checkCompletionContains(myFixture, "a", "b", "s1",
-                "for", "while", "repeat", "if", "case", "with",
-                "goto", "exit", "try", "raise", "end");
+            "for", "while", "repeat", "if", "case", "with",
+            "goto", "exit", "try", "raise", "end");
         myFixture.type("i");
         checkCompletionContains(myFixture, "while", "if", "with", "exit", "raise");
     }
@@ -286,8 +286,8 @@ public class CompletionTest extends LightPlatformCodeInsightFixtureTestCase {
     public void testStatementInExpr() {
         myFixture.configureByFiles("statementInExpr.pas");
         checkCompletionNotContains(myFixture,
-                "for", "while", "repeat", "if", "case", "with",
-                "goto", "exit", "try", "raise", "end");
+            "for", "while", "repeat", "if", "case", "with",
+            "goto", "exit", "try", "raise", "end");
     }
 
     public void testDcu() {
