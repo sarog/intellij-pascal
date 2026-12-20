@@ -36,12 +36,6 @@ public final class PascalAppService {
         return ApplicationManager.getApplication().getService(PascalAppService.class);
     }
 
-    @NotNull
-    @Override
-    public String getComponentName() {
-        return PascalBundle.message("app.title");
-    }
-
     public File getDebugUnitDir() {
         return debugUnitDir;
     }
