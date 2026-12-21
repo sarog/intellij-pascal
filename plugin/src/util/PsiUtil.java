@@ -89,18 +89,15 @@ public class PsiUtil {
             return ContainerUtil.emptyList();
         }
 
-        PsiElementProcessor.CollectElements<T> processor = new PsiElementProcessor.CollectElements<T>() {
-            @Override
-            public boolean execute(@NotNull T each) {
-                if (each == element) return true;
-                if (PsiTreeUtil.instanceOf(each, classes)) {
-                    return super.execute(each);
-                }
-                return true;
+        List<T> result = new SmartList<>();
+        PsiTreeUtil.processElements(element, (PsiElementProcessor<? super PsiElement>) each -> {
+            if (each == element) return true;
+            if (PsiTreeUtil.instanceOf(each, classes)) {
+                result.add((T) each);
             }
-        };
-        PsiTreeUtil.processElements(element, processor);
-        return processor.getCollection();
+            return true;
+        });
+        return result;
     }
 
     @NotNull
