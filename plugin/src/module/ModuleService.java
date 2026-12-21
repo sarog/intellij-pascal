@@ -3,11 +3,11 @@ package com.siberika.idea.pascal.module;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.module.Module;
-import com.intellij.openapi.module.ModuleComponent;
 import com.intellij.openapi.module.ModuleUtil;
 import com.intellij.openapi.progress.ProcessCanceledException;
 import com.intellij.openapi.project.DumbService;
 import com.intellij.openapi.project.Project;
+import com.intellij.openapi.util.Key;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.SmartPsiElementPointer;
@@ -27,43 +27,43 @@ import java.util.concurrent.Callable;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.locks.ReentrantLock;
 
-public class ModuleService implements ModuleComponent {
+public class ModuleService {
 
     private static final Logger LOG = Logger.getInstance(ModuleService.class);
 
     private static final ModuleService INSTANCE_DEFAULT = new ModuleService();
 
-    // Fallback for modules without a working ModuleComponentManager entry (e.g. light test modules in 263)
-    private static final Map<Module, ModuleService> INSTANCES = new ConcurrentHashMap<>();
+    private static final Key<ModuleService> MODULE_SERVICE_KEY = Key.create("I-Pascal.ModuleService");
 
     private static final long CACHE_TTL_MS = 30000;
 
-    private final Map<Object, SmartPsiElementPointer> cache = new ConcurrentHashMap<>();
+    private final Map<Object, SmartPsiElementPointer<?>> cache = new ConcurrentHashMap<>();
     private long lastClearTime = System.nanoTime();
     private final ReentrantLock cacheNameFileLock = new ReentrantLock();
     private final Map<String, VirtualFile> cacheNameFileMap = new ConcurrentHashMap<>();
     private long lastClearTimeNameFile = 0;
     private File syntaxCheckTempDir;
 
-    @Override
-    public void initComponent() {
+    private void init() {
         syntaxCheckTempDir = SysUtils.createTempDir("ipassynck");
     }
 
     public static ModuleService getInstance(@Nullable Module module) {
-        if (module != null) {
-            ModuleService ms = module.getComponent(ModuleService.class);
-            if (ms == null) {
-                ms = INSTANCES.computeIfAbsent(module, m -> {
-                    ModuleService created = new ModuleService();
-                    created.initComponent();
-                    return created;
-                });
-            }
-            return ms;
-        } else {
+        if (module == null) {
             return INSTANCE_DEFAULT;
         }
+        ModuleService ms = module.getUserData(MODULE_SERVICE_KEY);
+        if (ms == null) {
+            synchronized (ModuleService.class) {
+                ms = module.getUserData(MODULE_SERVICE_KEY);
+                if (ms == null) {
+                    ms = new ModuleService();
+                    ms.init();
+                    module.putUserData(MODULE_SERVICE_KEY, ms);
+                }
+            }
+        }
+        return ms;
     }
 
     public static void ensureNameFileCache(VirtualFile file, Project project, boolean checkTTL) {

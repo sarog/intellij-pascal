@@ -428,12 +428,6 @@
     <depends optional="true" config-file="plugin-java.xml">com.intellij.modules.java</depends>
     <depends optional="true" config-file="plugin-debug.xml">com.intellij.modules.xdebugger</depends>
 
-    <module-components>
-        <component>
-            <implementation-class>com.siberika.idea.pascal.module.ModuleService</implementation-class>
-        </component>
-    </module-components>
-
     <actions>
         <action id="Pascal.NewHPascalModule" class="com.siberika.idea.pascal.ide.actions.CreateModuleAction"
                 text="Pascal Module" description="Create new Pascal program/unit/library/package">
