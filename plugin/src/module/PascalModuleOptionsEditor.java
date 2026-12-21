@@ -91,7 +91,7 @@ public class PascalModuleOptionsEditor implements ModuleConfigurationEditor {
             }
 
             @Override
-            public boolean processFile(VirtualFile fileOrDir) {
+            public boolean processFile(@NotNull VirtualFile fileOrDir) {
                 if (fileOrDir.isValid() && !fileOrDir.isDirectory()
                     && PascalFileType.INSTANCE.equals(fileOrDir.getFileType())) {
                     pascalFiles.add(fileOrDir);
