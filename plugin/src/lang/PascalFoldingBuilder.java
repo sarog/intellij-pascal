@@ -319,11 +319,7 @@ public class PascalFoldingBuilder extends FoldingBuilderEx implements DumbAware 
     }
 
     private FoldingDescriptor createNamedFoldingDescriptor(ASTNode node, TextRange textRange, FoldingGroup group, String placeholderText, boolean collapseByDefault, Set<Object> dependencies) {
-        try {
-            return new NamedFoldingDescriptor(node, textRange, group, placeholderText, collapseByDefault, dependencies);
-        } catch (Throwable t) {
-            return new NamedFoldingDescriptor(node, textRange, group, placeholderText);
-        }
+        return new FoldingDescriptor(node, textRange, group, placeholderText, collapseByDefault, dependencies);
     }
 
     private boolean isCollapseDocs() {
