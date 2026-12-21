@@ -53,10 +53,15 @@ public class FPCSdkType extends BasePascalSdkType {
     @Nullable
     @Override
     public String suggestHomePath() {
-        List<String> paths = Arrays.asList("/usr/lib/codetyphon/fpc/fpc32", "/usr/lib/codetyphon/fpc",
-                "/usr/lib/fpc", "/usr/share/fpc", "/usr/local/lib/fpc");
+        List<String> paths = Arrays.asList(
+            "/usr/lib/codetyphon/fpc/fpc32",
+            "/usr/lib/codetyphon/fpc",
+            "/usr/lib/fpc",
+            "/usr/share/fpc",
+            "/usr/local/lib/fpc"
+        );
         if (SystemInfo.isWindows) {
-            paths = Arrays.asList("c:\\codetyphon\\fpc\\fpc32", "c:\\codetyphon\\fpc", "c:\\fpc");
+            paths = Arrays.asList("C:\\codetyphon\\fpc\\fpc32", "C:\\codetyphon\\fpc", "C:\\fpc");
         }
         for (String path : paths) {
             if (new File(path).isDirectory()) {
