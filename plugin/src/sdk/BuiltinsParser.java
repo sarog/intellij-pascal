@@ -19,14 +19,19 @@ import java.nio.file.Files;
 public class BuiltinsParser {
 
     public static final String UNIT_NAME_BUILTINS = "$builtins.pas";
-    private static LightVirtualFile BUILTINS = prepareBuiltins();
+    private static final LightVirtualFile BUILTINS = prepareBuiltins();
 
     private static LightVirtualFile prepareBuiltins() {
-        LightVirtualFile res = new LightVirtualFile(UNIT_NAME_BUILTINS, PascalFileType.INSTANCE, "Error occured while preparing builtins");
-        InputStream data = BuiltinsParser.class.getResourceAsStream("/builtins.pas");
-        try (OutputStream out = res.getOutputStream(null)) {
-            data.transferTo(out);
+        LightVirtualFile res = new LightVirtualFile(UNIT_NAME_BUILTINS, PascalFileType.INSTANCE, "Error occurred while preparing builtins");
+        try (InputStream data = BuiltinsParser.class.getResourceAsStream("/builtins.pas")) {
+            try (OutputStream out = res.getOutputStream(null)) {
+                if (data != null) {
+                    data.transferTo(out);
+                }
+            } catch (IOException e) {
+            }
         } catch (IOException e) {
+            throw new RuntimeException(e);
         }
         return res;
     }

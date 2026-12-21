@@ -14,6 +14,7 @@ import java.util.Collection;
 import java.util.List;
 
 public class StubUtil {
+
     public static final String ENUM_NULL = "-";
 
     public static <T extends Enum<T>> T readEnum(StubInputStream dataStream, Class<T> clazz) throws IOException {
