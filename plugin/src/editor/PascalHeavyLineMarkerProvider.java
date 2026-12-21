@@ -33,43 +33,40 @@ public class PascalHeavyLineMarkerProvider implements LineMarkerProvider {
 
     @Nullable
     @Override
-    public LineMarkerInfo getLineMarkerInfo(@NotNull PsiElement element) {
+    public LineMarkerInfo<?> getLineMarkerInfo(@NotNull PsiElement element) {
         return null;
     }
 
     @Override
     public void collectSlowLineMarkers(@NotNull List<? extends PsiElement> elements, @NotNull Collection<? super LineMarkerInfo<?>> result) {
         ApplicationManager.getApplication().assertReadAccessAllowed();
-        List<Computable<List<LineMarkerInfo>>> tasks = new ArrayList<>();
-        Processor<? super PasEntityScope> consumer = (Processor<PasEntityScope>) descending -> false;
+        List<Computable<List<LineMarkerInfo<?>>>> tasks = new ArrayList<>();
+        Processor<? super PasEntityScope> consumer = (Processor<PasEntityScope>) _ -> false;
         for (PsiElement element : elements) {
             if (PsiUtil.isElementUsable(element) && element instanceof PasEntityScope) {
-                tasks.add(new Computable<List<LineMarkerInfo>>() {
-                    @Override
-                    public List<LineMarkerInfo> compute() {
-                        boolean noMarker = true;
-                        if (element instanceof PascalStructType) {
-                            noMarker = PascalDefinitionsSearch.findImplementations(((PascalNamedElement) element).getNameIdentifier(), consumer);
-                        } else if ((element instanceof PasExportedRoutine) || (element instanceof PasRoutineImplDecl)) {
-                            PasEntityScope scope = ((PasEntityScope) element).getContainingScope();
-                            if (scope instanceof PascalStructType) {
-                                noMarker = PascalDefinitionsSearch.findImplementingMethods((PascalRoutine) element, consumer);
-                            }
+                tasks.add(() -> {
+                    boolean noMarker = true;
+                    if (element instanceof PascalStructType) {
+                        noMarker = PascalDefinitionsSearch.findImplementations(((PascalNamedElement) element).getNameIdentifier(), consumer);
+                    } else if ((element instanceof PasExportedRoutine) || (element instanceof PasRoutineImplDecl)) {
+                        PasEntityScope scope = ((PasEntityScope) element).getContainingScope();
+                        if (scope instanceof PascalStructType) {
+                            noMarker = PascalDefinitionsSearch.findImplementingMethods((PascalRoutine) element, consumer);
                         }
-                        if (noMarker) {
-                            return Collections.emptyList();
-                        } else {
-                            return Collections.singletonList(PascalLineMarkerProvider.createLineMarkerInfo(element, AllIcons.Gutter.OverridenMethod, PascalMarker.DESCENDING_ENTITIES));
-                        }
+                    }
+                    if (noMarker) {
+                        return Collections.emptyList();
+                    } else {
+                        return Collections.singletonList(PascalLineMarkerProvider.createLineMarkerInfo(element, AllIcons.Gutter.OverridenMethod, PascalMarker.DESCENDING_ENTITIES));
                     }
                 });
             }
         }
         Object lock = new Object();
         JobLauncherUtil.runAll(tasks, computable -> {
-            List<LineMarkerInfo> infos = computable.compute();
+            List<LineMarkerInfo<?>> infos = computable.compute();
             synchronized (lock) {
-                ((Collection) result).addAll(infos);
+                result.addAll(infos);
             }
             return true;
         });

@@ -34,7 +34,7 @@ public class PascalModuleOptionsEditor implements ModuleConfigurationEditor {
 
     private JComponent myComponent;
     private TextFieldWithBrowseButton exePathEdit;
-    private JComboBox mainFileCBox;
+    private JComboBox<?> mainFileCBox;
 
     public PascalModuleOptionsEditor(ModuleConfigurationState state, Module module) {
         assert PascalModuleType.isPascalModule(module);
