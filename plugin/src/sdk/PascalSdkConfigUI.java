@@ -58,8 +58,8 @@ public class PascalSdkConfigUI implements AdditionalDataConfigurable {
     private JTextField compilerOptionsDebugEdit;
     private TextFieldWithBrowseButton decompilerCommandEdit;
     private TextFieldWithBrowseButton gdbCommandEdit;
-    private ComboBox syntaxCheckModeCBox;
-    private ComboBox debugBackendCBox;
+    private ComboBox<?> syntaxCheckModeCBox;
+    private ComboBox<?> debugBackendCBox;
     private JTextField gdbOptionsEdit;
     private JCheckBox gdbResolveNames;
     private JCheckBox gdbRedirectConsole;
@@ -124,7 +124,7 @@ public class PascalSdkConfigUI implements AdditionalDataConfigurable {
         decompilerCommandEdit = addFileFieldWithBrowse(panel, row++);
 
         addLabel(panel, PascalBundle.message("ui.sdkSettings.syntax.check.mode"), row);
-        syntaxCheckModeCBox = new ComboBox(PascalSdkData.SYNTAX_CHECK_MODES);
+        syntaxCheckModeCBox = new ComboBox<>(PascalSdkData.SYNTAX_CHECK_MODES);
         panel.add(syntaxCheckModeCBox, new GridConstraints(row++, 1, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_WANT_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, null, null, null, 0, false));
 
         JLabel statusLabel = new JLabel();
@@ -143,7 +143,7 @@ public class PascalSdkConfigUI implements AdditionalDataConfigurable {
 
         int row = 0;
         addLabel(panel, PascalBundle.message("ui.sdkSettings.debug.backend"), row);
-        debugBackendCBox = new ComboBox(PascalSdkData.DEBUGGER_BACKENDS);
+        debugBackendCBox = new ComboBox<>(PascalSdkData.DEBUGGER_BACKENDS);
         panel.add(debugBackendCBox, new GridConstraints(row++, 1, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_WANT_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW, null, null, null, 0, false));
 
         addLabel(panel, PascalBundle.message("ui.sdkSettings.gdb.command"), row);

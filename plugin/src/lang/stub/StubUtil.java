@@ -27,7 +27,7 @@ public class StubUtil {
         return ref != null ? ref.getString() : null;
     }
 
-    public static void printStub(String msg, StubElement stub) {
+    public static void printStub(String msg, StubElement<?> stub) {
         String stubStr = "?";
         if (stub instanceof PasModuleStub) {
             stubStr = "[M]" + ((PasModuleStub) stub).getName();
@@ -38,7 +38,7 @@ public class StubUtil {
         } else if (stub instanceof PasClassDeclStub) {
             stubStr = "[C]" + ((PasClassDeclStub) stub).getName();
         }
-        StubElement parent = stub.getParentStub();
+        StubElement<?> parent = stub.getParentStub();
         String parentStr = " - ";
         if (parent instanceof PasModuleStub) {
             parentStr = "[M]" + ((PasModuleStub) parent).getName();
@@ -67,9 +67,9 @@ public class StubUtil {
         }
     }
 
-    public static void writeEnumCollection(StubOutputStream dataStream, List<? extends Enum> collection) throws IOException {
+    public static void writeEnumCollection(StubOutputStream dataStream, List<? extends Enum<?>> collection) throws IOException {
         dataStream.writeInt(collection.size());
-        for (Enum entry : collection) {
+        for (Enum<?> entry : collection) {
             dataStream.writeInt(entry.ordinal());
         }
     }
@@ -81,7 +81,7 @@ public class StubUtil {
         }
     }
 
-    public static PasEntityScope retrieveScope(PascalStubElement el) {
+    public static PasEntityScope retrieveScope(PascalStubElement<?> el) {
         if (el instanceof PasEntityScope) {
             return (PasEntityScope) el;
         } else {
@@ -91,7 +91,7 @@ public class StubUtil {
         }
     }
 
-    public static void serializeHelper(PascalHelperDeclStub stub, StubOutputStream dataStream) throws IOException {
+    public static void serializeHelper(PascalHelperDeclStub<?> stub, StubOutputStream dataStream) throws IOException {
         StubUtil.printStub("serializeHelper", stub);
         dataStream.writeName(stub.getName());
         dataStream.writeName(stub.getContainingUnitName());

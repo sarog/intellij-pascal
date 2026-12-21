@@ -73,7 +73,7 @@ public class SdkSwitchAction extends AnAction implements DumbAware {
         }
 
         @Override
-        public PopupStep onChosen(Sdk selectedValue, boolean finalChoice) {
+        public PopupStep<?> onChosen(Sdk selectedValue, boolean finalChoice) {
             ApplicationManager.getApplication().runWriteAction(new Runnable() {
                 @Override
                 public void run() {
