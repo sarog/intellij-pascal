@@ -154,7 +154,7 @@ public abstract class PascalNamedElementImpl extends ASTWrapperPsiElement implem
             PsiElement parent = getParent();
             if (parent instanceof PasNamespaceIdent && parent.getParent() instanceof PasUsesClause) {
                 return new PsiReference[]{
-                        new PascalReference(parent, new TextRange(0, ((PasNamespaceIdent) parent).getName().length()))
+                        new PascalReference(this, TextRange.from(0, getTextLength()))
                 };
             }
         }
