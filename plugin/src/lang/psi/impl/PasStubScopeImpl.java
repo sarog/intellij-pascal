@@ -12,7 +12,6 @@ import com.intellij.util.SmartList;
 import com.siberika.idea.pascal.lang.psi.PasEntityScope;
 import com.siberika.idea.pascal.lang.psi.PascalNamedElement;
 import com.siberika.idea.pascal.lang.stub.PasExportedRoutineStub;
-import com.siberika.idea.pascal.lang.stub.PasIdentStubImpl;
 import com.siberika.idea.pascal.lang.stub.PasNamedStub;
 import com.siberika.idea.pascal.lang.stub.struct.PasStructStub;
 import com.siberika.idea.pascal.util.PsiUtil;
@@ -28,12 +27,13 @@ import java.util.concurrent.ConcurrentHashMap;
  * Author: George Bakhtadze
  * Date: 07/09/2013
  */
-@SuppressWarnings("unchecked")
-public abstract class PasStubScopeImpl<B extends PasNamedStub> extends PascalNamedStubElement<B> implements PasEntityScope {
+public abstract class PasStubScopeImpl<B extends PasNamedStub<?>> extends PascalNamedStubElement<B> implements PasEntityScope {
 
     protected static final Logger LOG = Logger.getInstance(PasStubScopeImpl.class.getName());
 
-    private Map<String, PasNamedStub> fieldsMap = new ConcurrentHashMap<>();
+    private Map<String, PasNamedStub<?>> fieldsMap = new ConcurrentHashMap<>();
+
+    private volatile boolean fieldsPopulated;
 
     private volatile String cachedKey;
 
@@ -60,7 +60,8 @@ public abstract class PasStubScopeImpl<B extends PasNamedStub> extends PascalNam
             PasStubStructTypeImpl.invalidate(key);
             cachedKey = null;
         }
-        fieldsMap.clear();                                     // TODO: probably not safe
+        fieldsMap.clear(); // TODO: probably not safe
+        fieldsPopulated = false;
     }
 
     @Nullable
@@ -90,50 +91,50 @@ public abstract class PasStubScopeImpl<B extends PasNamedStub> extends PascalNam
     }
 
     PasField getFieldStub(String name) {
-        if (fieldsMap.containsKey(PascalHelperScope.KEY_EMPTY_MARKER)) {
-            PasNamedStub stub = name != null ? fieldsMap.get(name.toUpperCase()) : null;
+        if (fieldsPopulated) {
+            PasNamedStub<?> stub = name != null ? fieldsMap.get(name.toUpperCase()) : null;
             return stub != null ? new PasField(stub, name) : null;
         }
 
         PasField result = null;
-        List<StubElement> childrenStubs = retrieveStub().getChildrenStubs();
-        for (StubElement stubElement : childrenStubs) {
+        List<StubElement<?>> childrenStubs = retrieveStub().getChildrenStubs();
+        for (StubElement<?> stubElement : childrenStubs) {
             //String stubName = stubElement instanceof PasExportedRoutineStub ? ((PasExportedRoutineStub) stubElement).getCanonicalName() : ((PasNamedStub) stubElement).getName();
-            String stubName = ((PasNamedStub) stubElement).getName();
+            String stubName = ((PasNamedStub<?>) stubElement).getName();
             if (name.equalsIgnoreCase(stubName)) {
-                result = new PasField((PasNamedStub) stubElement, null);
+                result = new PasField((PasNamedStub<?>) stubElement, null);
             }
-            fieldsMap.put(stubName.toUpperCase(), (PasNamedStub) stubElement);
+            fieldsMap.put(stubName.toUpperCase(), (PasNamedStub<?>) stubElement);
             if (stubElement instanceof PasStructStub) {
-                List<String> aliases = ((PasStructStub) stubElement).getAliases();
+                List<String> aliases = ((PasStructStub<?>) stubElement).getAliases();
                 if (aliases != null) {
                     for (String alias : aliases) {
                         if (name.equalsIgnoreCase(alias)) {
-                            result = new PasField((PasNamedStub) stubElement, alias);
+                            result = new PasField((PasNamedStub<?>) stubElement, alias);
                         }
-                        fieldsMap.put(alias.toUpperCase(), (PasNamedStub) stubElement);
+                        fieldsMap.put(alias.toUpperCase(), (PasNamedStub<?>) stubElement);
                     }
                 }
             } else if (stubElement instanceof PasExportedRoutineStub) {
                 PasExportedRoutineStub rStub = (PasExportedRoutineStub) stubElement;
                 fieldsMap.put(RoutineUtil.calcCanonicalName(rStub.getName(), rStub.getFormalParameterNames(), rStub.getFormalParameterTypes(),
-                        rStub.getFormalParameterAccess(), rStub.getFunctionTypeStr(), rStub.getFormalParameterValues()), (PasNamedStub) stubElement);
+                        rStub.getFormalParameterAccess(), rStub.getFunctionTypeStr(), rStub.getFormalParameterValues()), (PasNamedStub<?>) stubElement);
             }
         }
-        fieldsMap.put(PascalHelperScope.KEY_EMPTY_MARKER, new PasIdentStubImpl(null, "", 0, "", PasField.FieldType.VARIABLE, "", null, PasField.Access.READONLY, null, null));
+        fieldsPopulated = true;
         return result;
     }
 
     Collection<PasField> getAllFieldsStub() {
         Collection<PasField> res = new SmartList<>();
-        List<StubElement> childrenStubs = retrieveStub().getChildrenStubs();
-        for (StubElement stubElement : childrenStubs) {
-            res.add(new PasField((PasNamedStub) stubElement, null));
+        List<StubElement<?>> childrenStubs = retrieveStub().getChildrenStubs();
+        for (StubElement<?> stubElement : childrenStubs) {
+            res.add(new PasField((PasNamedStub<?>) stubElement, null));
             if (stubElement instanceof PasStructStub) {
-                List<String> aliases = ((PasStructStub) stubElement).getAliases();
+                List<String> aliases = ((PasStructStub<?>) stubElement).getAliases();
                 if (aliases != null) {
                     for (String alias : aliases) {
-                        res.add(new PasField((PasNamedStub) stubElement, alias));
+                        res.add(new PasField((PasNamedStub<?>) stubElement, alias));
                     }
                 }
             }
@@ -175,7 +176,7 @@ public abstract class PasStubScopeImpl<B extends PasNamedStub> extends PascalNam
     public PasEntityScope getContainingScope() {
         B stub = retrieveStub();
         if (stub != null) {
-            StubElement parentStub = stub.getParentStub();
+            StubElement<?> parentStub = stub.getParentStub();
             PsiElement parent = parentStub != null ? parentStub.getPsi() : null;
             if (parent instanceof PasEntityScope) {
                 return (PasEntityScope) parent;
