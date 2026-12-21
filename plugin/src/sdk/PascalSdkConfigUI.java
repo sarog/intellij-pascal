@@ -6,6 +6,7 @@ import com.intellij.openapi.command.WriteCommandAction;
 import com.intellij.openapi.fileChooser.FileChooserDescriptor;
 import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory;
 import com.intellij.openapi.fileEditor.FileDocumentManager;
+import com.intellij.openapi.fileTypes.FileType;
 import com.intellij.openapi.module.Module;
 import com.intellij.openapi.module.ModuleManager;
 import com.intellij.openapi.options.ConfigurationException;
@@ -20,7 +21,6 @@ import com.intellij.openapi.util.Disposer;
 import com.intellij.openapi.vfs.VirtualFile;
 import com.intellij.openapi.vfs.VirtualFileEvent;
 import com.intellij.openapi.vfs.VirtualFileListener;
-import com.intellij.psi.search.FileTypeIndex;
 import com.intellij.psi.search.GlobalSearchScope;
 import com.intellij.ui.JBColor;
 import com.intellij.ui.TabbedPaneWrapper;
@@ -28,6 +28,7 @@ import com.intellij.uiDesigner.core.GridConstraints;
 import com.intellij.uiDesigner.core.GridLayoutManager;
 import com.intellij.util.FileContentUtil;
 import com.intellij.util.indexing.FileBasedIndex;
+import com.intellij.util.indexing.ID;
 import com.intellij.util.ui.JBUI;
 import com.siberika.idea.pascal.DCUFileType;
 import com.siberika.idea.pascal.PPUFileType;
@@ -37,8 +38,7 @@ import com.siberika.idea.pascal.jps.sdk.PascalSdkData;
 import javax.swing.*;
 import javax.swing.border.LineBorder;
 import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
@@ -48,6 +48,12 @@ import java.util.Map;
  * Date: 18/01/2013
  */
 public class PascalSdkConfigUI implements AdditionalDataConfigurable {
+
+    /**
+     * Same index key as FileTypeIndex.NAME to avoid using the InternalApi one
+     */
+    private static final ID<FileType, Void> FILE_TYPE_INDEX = ID.create("filetypes");
+
     private final Disposable myDisposable = Disposer.newDisposable();
 
     private TextFieldWithBrowseButton compilerCommandEdit;
@@ -109,8 +115,8 @@ public class PascalSdkConfigUI implements AdditionalDataConfigurable {
         addLabel(panel, PascalBundle.message("ui.sdkSettings.compiler.namespaces"), row);
         namespacesEdit = new JTextField();
         panel.add(namespacesEdit, new GridConstraints(row++, 1, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL,
-                GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_WANT_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW,
-                null, null, null, 0, false));
+            GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_WANT_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW,
+            null, null, null, 0, false));
 
         addLabel(panel, PascalBundle.message("ui.sdkSettings.compiler.options"), row);
         compilerOptionsEdit = new JTextField();
@@ -129,7 +135,7 @@ public class PascalSdkConfigUI implements AdditionalDataConfigurable {
 
         JLabel statusLabel = new JLabel();
         panel.add(statusLabel, new GridConstraints(row, 0, 1, 2, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_HORIZONTAL,
-                GridConstraints.SIZEPOLICY_FIXED, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 1, false));
+            GridConstraints.SIZEPOLICY_FIXED, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 1, false));
         if (BasePascalSdkType.getAdditionalData(sdk).getBoolean(PascalSdkData.Keys.DELPHI_IS_STARTER)) {
             statusLabel.setText(PascalBundle.message("ui.sdkSettings.delphi.starter.warning"));
         }
@@ -182,15 +188,10 @@ public class PascalSdkConfigUI implements AdditionalDataConfigurable {
         statusLabel.setLineWrap(true);
         statusLabel.setMinimumSize(new Dimension(100, 20));
         panel.add(statusLabel, new GridConstraints(row++, 0, 1, 2, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_HORIZONTAL,
-                GridConstraints.SIZEPOLICY_CAN_SHRINK, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 1, false));
+            GridConstraints.SIZEPOLICY_CAN_SHRINK, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 1, false));
         statusLabel.setText(PascalBundle.message("ui.sdkSettings.lldb.variables.warning"));
 
-        debugBackendCBox.addActionListener(new ActionListener() {
-            @Override
-            public void actionPerformed(ActionEvent e) {
-                statusLabel.setVisible(PascalSdkData.DEBUGGER_BACKENDS[1].equals(debugBackendCBox.getSelectedItem()));
-            }
-        });
+        debugBackendCBox.addActionListener(_ -> statusLabel.setVisible(PascalSdkData.DEBUGGER_BACKENDS[1].equals(debugBackendCBox.getSelectedItem())));
 
         return panel;
     }
@@ -198,7 +199,7 @@ public class PascalSdkConfigUI implements AdditionalDataConfigurable {
     private void addLabel(JPanel panel, String caption, int row) {
         final JLabel label1 = new JLabel(caption);
         panel.add(label1, new GridConstraints(row, 0, 1, 1, GridConstraints.ANCHOR_WEST, GridConstraints.FILL_NONE,
-                GridConstraints.SIZEPOLICY_FIXED, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 1, false));
+            GridConstraints.SIZEPOLICY_FIXED, GridConstraints.SIZEPOLICY_FIXED, null, null, null, 1, false));
     }
 
     private TextFieldWithBrowseButton addFileFieldWithBrowse(JPanel panel, int row) {
@@ -207,8 +208,8 @@ public class PascalSdkConfigUI implements AdditionalDataConfigurable {
         TextFieldWithBrowseButton field = new TextFieldWithBrowseButton();
         field.addBrowseFolderListener(new TextBrowseFolderListener(fileChooserDescriptor));
         panel.add(field, new GridConstraints(row, 1, 1, 1, GridConstraints.ANCHOR_CENTER, GridConstraints.FILL_HORIZONTAL,
-                GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_WANT_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW,
-                null, null, null, 0, false));
+            GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_WANT_GROW, GridConstraints.SIZEPOLICY_CAN_SHRINK | GridConstraints.SIZEPOLICY_CAN_GROW,
+            null, null, null, 0, false));
         return field;
     }
 
@@ -223,8 +224,8 @@ public class PascalSdkConfigUI implements AdditionalDataConfigurable {
 
     public void apply() throws ConfigurationException {
         if ((decompilerCommandEdit != null) &&
-                !getValue(keyComponentMap.get(PascalSdkData.Keys.DECOMPILER_COMMAND.getKey())).equals(
-                        BasePascalSdkType.getAdditionalData(sdk).getValue(PascalSdkData.Keys.DECOMPILER_COMMAND.getKey()))
+            !getValue(keyComponentMap.get(PascalSdkData.Keys.DECOMPILER_COMMAND.getKey())).equals(
+                BasePascalSdkType.getAdditionalData(sdk).getValue(PascalSdkData.Keys.DECOMPILER_COMMAND.getKey()))
         ) {
             BasePascalSdkType.getAdditionalData(sdk).setValue(PascalSdkData.Keys.DECOMPILER_CACHE.getKey(), null);
             invalidateCompiledCache();
@@ -250,27 +251,22 @@ public class PascalSdkConfigUI implements AdditionalDataConfigurable {
     }
 
     private void invalidateCompiledCache() {
-        ApplicationManager.getApplication().invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                Project[] projects = ProjectManager.getInstance().getOpenProjects();
-                final FileDocumentManager documentManager = FileDocumentManager.getInstance();
-                for (final Project project : projects) {
-                    final Module[] modules = ModuleManager.getInstance(project).getModules();
-                    WriteCommandAction.runWriteCommandAction(project, new Runnable() {
-                        @Override
-                        public void run() {
-                            for (Module module : modules) {
-                                Collection<VirtualFile> files = FileBasedIndex.getInstance().getContainingFiles(FileTypeIndex.NAME, PPUFileType.INSTANCE, GlobalSearchScope.moduleWithDependenciesAndLibrariesScope(module));
-                                files.addAll(FileBasedIndex.getInstance().getContainingFiles(FileTypeIndex.NAME, DCUFileType.INSTANCE, GlobalSearchScope.moduleWithDependenciesAndLibrariesScope(module)));
-                                for (VirtualFile virtualFile : files) {
-                                    ((VirtualFileListener) documentManager).contentsChanged(new VirtualFileEvent(null, virtualFile, virtualFile.getParent(), 0, 0));
-                                }
-                                FileContentUtil.reparseFiles(project, files, true);
-                            }
+        ApplicationManager.getApplication().invokeLater(() -> {
+            Project[] projects = ProjectManager.getInstance().getOpenProjects();
+            final FileDocumentManager documentManager = FileDocumentManager.getInstance();
+            for (final Project project : projects) {
+                final Module[] modules = ModuleManager.getInstance(project).getModules();
+                WriteCommandAction.runWriteCommandAction(project, () -> {
+                    for (Module module : modules) {
+                        GlobalSearchScope scope = GlobalSearchScope.moduleWithDependenciesAndLibrariesScope(module);
+                        Collection<VirtualFile> files = new ArrayList<>(FileBasedIndex.getInstance().getContainingFiles(FILE_TYPE_INDEX, PPUFileType.INSTANCE, scope));
+                        files.addAll(FileBasedIndex.getInstance().getContainingFiles(FILE_TYPE_INDEX, DCUFileType.INSTANCE, scope));
+                        for (VirtualFile virtualFile : files) {
+                            ((VirtualFileListener) documentManager).contentsChanged(new VirtualFileEvent(null, virtualFile, virtualFile.getParent(), 0, 0));
                         }
-                    });
-                }
+                        FileContentUtil.reparseFiles(project, files, true);
+                    }
+                });
             }
         });
     }
