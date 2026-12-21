@@ -1,6 +1,7 @@
 package com.siberika.idea.pascal.ide.actions;
 
 import com.intellij.codeInsight.intention.impl.BaseIntentionAction;
+import com.intellij.codeInsight.intention.preview.IntentionPreviewInfo;
 import com.intellij.openapi.actionSystem.ActionManager;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.editor.Editor;
@@ -72,6 +73,12 @@ public class UsesActions {
                 // Compatible with 243-263:
                 ActionManager.getInstance().tryToExecute(act, null, editor.getComponent(), EDITOR_POPUP, true);
             });
+        }
+
+        @NotNull
+        @Override
+        public IntentionPreviewInfo generatePreview(@NotNull Project project, @NotNull Editor editor, @NotNull PsiFile file) {
+            return IntentionPreviewInfo.EMPTY;
         }
 
     }
