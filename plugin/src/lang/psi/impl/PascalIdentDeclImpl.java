@@ -156,7 +156,8 @@ public abstract class PascalIdentDeclImpl extends PascalNamedStubElement<PasIden
                 subMembersLock.unlock();
             }
         }
-        return subMembers;
+        List<String> result = subMembers;
+        return result != null ? result : Collections.emptyList();
     }
 
     protected String calcUniqueName() {
