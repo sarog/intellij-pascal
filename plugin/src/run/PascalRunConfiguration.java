@@ -8,7 +8,6 @@ import com.intellij.execution.configurations.RunConfiguration;
 import com.intellij.execution.configurations.RunConfigurationModule;
 import com.intellij.execution.configurations.RunConfigurationWithSuppressedDefaultDebugAction;
 import com.intellij.execution.configurations.RunProfileState;
-import com.intellij.execution.configurations.SearchScopeProvider;
 import com.intellij.execution.executors.DefaultDebugExecutor;
 import com.intellij.execution.runners.ExecutionEnvironment;
 import com.intellij.execution.runners.RunConfigurationWithSuppressedDefaultRunAction;
@@ -20,6 +19,7 @@ import com.intellij.openapi.roots.ModuleRootManager;
 import com.intellij.openapi.roots.ProjectRootManager;
 import com.intellij.openapi.util.InvalidDataException;
 import com.intellij.openapi.util.WriteExternalException;
+import com.intellij.psi.search.ExecutionSearchScopes;
 import com.intellij.psi.search.GlobalSearchScope;
 import com.siberika.idea.pascal.module.PascalModuleType;
 import org.jdom.Element;
@@ -32,8 +32,8 @@ import java.util.Collection;
  * Author: George Bakhtadze
  * Date: 06/01/2013
  */
-public class PascalRunConfiguration extends ModuleBasedConfiguration<RunConfigurationModule>
-        implements PascalRunConfigurationParams, RunConfigurationWithSuppressedDefaultRunAction, RunConfigurationWithSuppressedDefaultDebugAction {
+public class PascalRunConfiguration extends ModuleBasedConfiguration<RunConfigurationModule, PascalRunConfiguration>
+    implements PascalRunConfigurationParams, RunConfigurationWithSuppressedDefaultRunAction, RunConfigurationWithSuppressedDefaultDebugAction {
 
     private static final String ATTR_PROGRAM_FILE_NAME = "program_file_name";
 
@@ -58,7 +58,7 @@ public class PascalRunConfiguration extends ModuleBasedConfiguration<RunConfigur
     @Override
     protected ModuleBasedConfiguration createInstance() {
         workingDirectory = project.getBasePath();
-        return new PascalRunConfiguration(getName(),  getConfigurationModule(),  getFactory());
+        return new PascalRunConfiguration(getName(), getConfigurationModule(), getFactory());
     }
 
     @NotNull
@@ -149,8 +149,8 @@ public class PascalRunConfiguration extends ModuleBasedConfiguration<RunConfigur
 
     public Sdk getSdk() {
         return getConfigurationModule().getModule() != null ?
-                ModuleRootManager.getInstance(getConfigurationModule().getModule()).getSdk() :
-                ProjectRootManager.getInstance(project).getProjectSdk();
+            ModuleRootManager.getInstance(getConfigurationModule().getModule()).getSdk() :
+            ProjectRootManager.getInstance(project).getProjectSdk();
     }
 
     public void readExternal(@NotNull Element element) throws InvalidDataException {
@@ -167,6 +167,7 @@ public class PascalRunConfiguration extends ModuleBasedConfiguration<RunConfigur
 
     @Override
     public String toString() {
-        return (debugMode ? "[debug]" : "[]") + super.toString();     // needed to pass debug/run mode to builder process
+        // needed to pass debug/run mode to builder process
+        return (debugMode ? "[debug]" : "[]") + super.toString();
     }
 }
