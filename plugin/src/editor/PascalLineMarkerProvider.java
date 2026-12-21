@@ -82,10 +82,11 @@ public class PascalLineMarkerProvider implements LineMarkerProvider {
 
     static LineMarkerInfo<PsiElement> createLineMarkerInfo(@NotNull PsiElement element, Icon icon, @NotNull PascalMarker marker) {
         PsiElement el = getLeaf(element);
-        return new LineMarkerInfo<PsiElement>(el, el.getTextRange(),
-                icon, Pass.LINE_MARKERS,
-                marker.getTooltip(), marker.getHandler(),
-                GutterIconRenderer.Alignment.RIGHT);
+        return new LineMarkerInfo<>(el, el.getTextRange(),
+            icon,
+            marker.getTooltip(), marker.getHandler(),
+            GutterIconRenderer.Alignment.RIGHT,
+            marker::getAccessibleName);
     }
 
     static PsiElement getLeaf(PsiElement element) {
@@ -97,7 +98,7 @@ public class PascalLineMarkerProvider implements LineMarkerProvider {
 
     @Nullable
     @Override
-    public LineMarkerInfo getLineMarkerInfo(@NotNull PsiElement element) {
+    public LineMarkerInfo<?> getLineMarkerInfo(@NotNull PsiElement element) {
         if (element instanceof PasRoutineImplDeclImpl) {
             if (myDaemonSettings.SHOW_METHOD_SEPARATORS) {
                 return LineMarkersPass.createMethodSeparatorLineMarker(getLeaf(element), myColorsManager);
@@ -119,11 +120,12 @@ public class PascalLineMarkerProvider implements LineMarkerProvider {
         }
     }
 
-    private LineMarkerInfo collectHelpers(PascalStructType structType) {
+    private LineMarkerInfo<?> collectHelpers(PascalStructType structType) {
         PsiElement leaf = getLeaf(structType);
-        return new LineMarkerInfo<PsiElement>(leaf, leaf.getTextRange(),
-                PascalIcons.HELPER, Pass.LINE_MARKERS, PascalMarker.HELPERS.getTooltip(), PascalMarker.HELPERS.getHandler(), GutterIconRenderer.Alignment.RIGHT) {
-        };
+        return new LineMarkerInfo<>(leaf, leaf.getTextRange(),
+            PascalIcons.HELPER, PascalMarker.HELPERS.getTooltip(), PascalMarker.HELPERS.getHandler(),
+            GutterIconRenderer.Alignment.RIGHT,
+            PascalMarker.HELPERS::getAccessibleName);
     }
 
 }
