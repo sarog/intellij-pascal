@@ -20,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.io.InputStream;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -48,6 +49,18 @@ public abstract class BasePascalSdkType extends SdkType {
     protected BasePascalSdkType(@NonNls String name, @NonNls PascalCompilerFamily compilerFamily) {
         super(name);
         this.compilerFamily = compilerFamily.name();
+    }
+
+    /**
+     * 263+ SDK home suggestion hook: SdkType.suggestHomePath() (no-arg) is deprecated there and
+     * the base implementation of this overload delegates back to it virtually, so the subclasses'
+     * no-arg overrides keep working on 261+. On 243-25x the no-arg method is abstract and called
+     * directly, so both overrides must stay; this one is simply never invoked there.
+     */
+    @Nullable
+    @Override
+    public String suggestHomePath(@NotNull Path path) {
+        return suggestHomePath();
     }
 
     @NotNull
