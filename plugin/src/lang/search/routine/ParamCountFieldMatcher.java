@@ -3,6 +3,7 @@ package com.siberika.idea.pascal.lang.search.routine;
 import com.siberika.idea.pascal.lang.psi.PascalNamedElement;
 import com.siberika.idea.pascal.lang.psi.PascalRoutine;
 import com.siberika.idea.pascal.lang.psi.impl.PasField;
+import com.siberika.idea.pascal.lang.psi.impl.RoutineUtil;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -32,7 +33,7 @@ public abstract class ParamCountFieldMatcher implements FieldMatcher {
                     PascalNamedElement el = field.getElement();
                     if (el instanceof PascalRoutine) {
                         final PascalRoutine routine = (PascalRoutine) el;
-                        int routineParamCount = routine.getFormalParameterNames().size();
+                        int routineParamCount = RoutineUtil.getEffectiveFormalParameterCount(routine);
                         int routineDefParamCount = routine.getFormalParameterDefaultValues().size();
                         if ((
                                 ((routineParamCount - routineDefParamCount <= paramsCount) && (routineParamCount + routineDefParamCount >= paramsCount))
