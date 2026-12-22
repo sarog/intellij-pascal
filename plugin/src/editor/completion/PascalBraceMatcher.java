@@ -15,28 +15,29 @@ import org.jetbrains.annotations.Nullable;
  * Date: 01/10/2013
  */
 public class PascalBraceMatcher implements BraceMatcher {
+
     @Override
-    public int getBraceTokenGroupId(IElementType tokenType) {
-        return 0;  //To change body of implemented methods use File | Settings | File Templates.
+    public int getBraceTokenGroupId(@NotNull IElementType tokenType) {
+        return 0; // To change body of implemented methods, use File | Settings | File Templates.
     }
 
     private static final TokenSet END_PAIRS = TokenSet.create(PasTypes.BEGIN, PasTypes.TRY, PasTypes.CASE, PasTypes.ASM,
-            PasTypes.CLASS, PasTypes.INTERFACE, PasTypes.DISPINTERFACE, PasTypes.OBJECT, PasTypes.RECORD);
+        PasTypes.CLASS, PasTypes.INTERFACE, PasTypes.DISPINTERFACE, PasTypes.OBJECT, PasTypes.RECORD);
 
     @Override
-    public boolean isLBraceToken(HighlighterIterator iterator, CharSequence fileText, FileType fileType) {
+    public boolean isLBraceToken(HighlighterIterator iterator, @NotNull CharSequence fileText, @NotNull FileType fileType) {
         return END_PAIRS.contains(iterator.getTokenType()) || (iterator.getTokenType() == PasTypes.REPEAT)
             || (iterator.getTokenType() == PasTypes.LBRACK) || (iterator.getTokenType() == PasTypes.LPAREN);
     }
 
     @Override
-    public boolean isRBraceToken(HighlighterIterator iterator, CharSequence fileText, FileType fileType) {
+    public boolean isRBraceToken(HighlighterIterator iterator, @NotNull CharSequence fileText, @NotNull FileType fileType) {
         return (iterator.getTokenType() == PasTypes.END) || (iterator.getTokenType() == PasTypes.UNTIL)
             || (iterator.getTokenType() == PasTypes.RBRACK) || (iterator.getTokenType() == PasTypes.RPAREN);
     }
 
     @Override
-    public boolean isPairBraces(IElementType tokenType, IElementType tokenType2) {
+    public boolean isPairBraces(@NotNull IElementType tokenType, @NotNull IElementType tokenType2) {
         return isPairBracesInternal(tokenType, tokenType2) || isPairBracesInternal(tokenType2, tokenType);
     }
 
@@ -48,9 +49,9 @@ public class PascalBraceMatcher implements BraceMatcher {
     }
 
     @Override
-    public boolean isStructuralBrace(HighlighterIterator iterator, CharSequence text, FileType fileType) {
+    public boolean isStructuralBrace(HighlighterIterator iterator, @NotNull CharSequence text, @NotNull FileType fileType) {
         return END_PAIRS.contains(iterator.getTokenType()) || (iterator.getTokenType() == PasTypes.END)
-                || (iterator.getTokenType() == PasTypes.REPEAT) || (iterator.getTokenType() == PasTypes.UNTIL);
+            || (iterator.getTokenType() == PasTypes.REPEAT) || (iterator.getTokenType() == PasTypes.UNTIL);
     }
 
     @Nullable
@@ -73,7 +74,7 @@ public class PascalBraceMatcher implements BraceMatcher {
     }
 
     @Override
-    public int getCodeConstructStart(PsiFile file, int openingBraceOffset) {
+    public int getCodeConstructStart(@NotNull PsiFile file, int openingBraceOffset) {
         return openingBraceOffset;
     }
 }
