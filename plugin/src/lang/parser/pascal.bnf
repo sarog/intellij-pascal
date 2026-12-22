@@ -375,6 +375,9 @@ private rec_block_global_end ::= !(".")
 private rec_block_local_end  ::= !(END | ";") & rec_section
 private rec_decl_section    ::= !(END) & rec_section
 private rec_uses            ::= !(END) & rec_section
+// recovery for a failed uses-clause entry (e.g. injected <warning> markup in test data):
+// skip junk up to the next entry separator so the rest of the list still parses
+private rec_uses_item       ::= !("," | ";" | END)
 private rec_module_start    ::= !(UNIT | LIBRARY | PROGRAM | PACKAGE | USES | END) & rec_section
 private rec_module          ::= !(INTERFACE) & rec_interface
 private rec_interface       ::= !(IMPLEMENTATION) & rec_implementation
@@ -464,7 +467,7 @@ private progParamsRest      ::= "," progParam {pin=1}
 private progParam           ::= identifier {}
 
 private namespaceNameList   ::= namespaceFileName namespaceNamesRest*
-private namespaceNamesRest  ::= COMMA namespaceFileName {pin=1}
+private namespaceNamesRest  ::= COMMA namespaceFileName {pin=1 recoverWhile=rec_uses_item}
 private namespaceFileName	::=	NamespaceIdent [IN quotedString] {recoverWhile=rec_semi_section}
 
 BlockGlobal	                ::=	declSection* BlockBody {recoverWhile=rec_block_global_end}

@@ -1,13 +1,11 @@
 package com.siberika.idea.pascal;
 
-import com.intellij.notification.NotificationDisplayType;
-import com.intellij.notification.NotificationGroup;
-import com.intellij.openapi.components.ApplicationComponent;
+import com.intellij.openapi.application.ApplicationManager;
+import com.intellij.openapi.components.Service;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.projectRoots.ProjectJdkTable;
 import com.intellij.openapi.projectRoots.Sdk;
 import com.siberika.idea.pascal.sdk.FPCSdkType;
-import org.apache.xmlbeans.impl.common.IOUtil;
 import org.jetbrains.annotations.NotNull;
 
 import java.io.File;
@@ -20,7 +18,8 @@ import java.nio.file.Files;
  * Author: George Bakhtadze
  * Date: 30/11/2015
  */
-public class PascalAppService implements ApplicationComponent {
+@Service(Service.Level.APP)
+public final class PascalAppService {
 
     private static final Logger LOG = Logger.getInstance(PascalAppService.class);
 
@@ -29,21 +28,12 @@ public class PascalAppService implements ApplicationComponent {
     private File debugUnitFile;
     private File debugUnitDir;
 
-    @Override
-    public void initComponent() {
-        new NotificationGroup(PASCAL_NOTIFICATION_GROUP, NotificationDisplayType.BALLOON, true);
+    public PascalAppService() {
         initDebugUnit();
     }
 
-    @Override
-    public void disposeComponent() {
-
-    }
-
-    @NotNull
-    @Override
-    public String getComponentName() {
-        return PascalBundle.message("app.title");
+    public static PascalAppService getInstance() {
+        return ApplicationManager.getApplication().getService(PascalAppService.class);
     }
 
     public File getDebugUnitDir() {
@@ -69,7 +59,9 @@ public class PascalAppService implements ApplicationComponent {
         }
         try (InputStream data = PascalAppService.class.getResourceAsStream("/ipasdbg.pas");
              FileOutputStream os = new FileOutputStream(debugUnitFile)) {
-            IOUtil.copyCompletely(data, os);
+            if (data != null) {
+                data.transferTo(os);
+            }
         } catch (IOException e) {
             LOG.info("ERROR: failed to prepare debug unit file: " + e.getMessage());
         }

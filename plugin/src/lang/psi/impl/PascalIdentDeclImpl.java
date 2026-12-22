@@ -25,7 +25,7 @@ import com.siberika.idea.pascal.lang.stub.PasIdentStub;
 import com.siberika.idea.pascal.lang.stub.PasIdentStubElementType;
 import com.siberika.idea.pascal.util.PsiUtil;
 import com.siberika.idea.pascal.util.SyncUtil;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -156,7 +156,8 @@ public abstract class PascalIdentDeclImpl extends PascalNamedStubElement<PasIden
                 subMembersLock.unlock();
             }
         }
-        return subMembers;
+        List<String> result = subMembers;
+        return result != null ? result : Collections.emptyList();
     }
 
     protected String calcUniqueName() {

@@ -33,7 +33,7 @@ public class PascalParserDefinition implements ParserDefinition {
     @NotNull
     @Override
     public Lexer createLexer(Project project) {
-        PascalProjectService service = project.getComponent(PascalProjectService.class);
+        PascalProjectService service = PascalProjectService.getInstance(project);
         Object parsing = service.getData(PascalProjectService.KEY_PARSING);
         service.remove(PascalProjectService.KEY_PARSING);
         return new PascalLexer.ParsingPascalLexer(project, parsing instanceof VirtualFile ? (VirtualFile) parsing : null);

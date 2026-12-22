@@ -1,9 +1,9 @@
 package com.siberika.idea.pascal.lang.references;
 
+import com.siberika.idea.pascal.PascalLightCodeInsightFixtureTestCase;
 import com.google.common.collect.ImmutableMap;
 import com.intellij.openapi.util.Pair;
 import com.intellij.psi.util.PsiTreeUtil;
-import com.intellij.testFramework.fixtures.LightPlatformCodeInsightFixtureTestCase;
 import com.siberika.idea.pascal.lang.psi.PasNamedIdent;
 import com.siberika.idea.pascal.lang.psi.PascalNamedElement;
 import com.siberika.idea.pascal.lang.psi.impl.PasField;
@@ -18,7 +18,7 @@ import static com.siberika.idea.pascal.lang.psi.impl.PasField.Kind.POINTER;
 import static com.siberika.idea.pascal.lang.psi.impl.PasField.Kind.STRUCT;
 import static com.siberika.idea.pascal.lang.psi.impl.PasField.Kind.TYPEALIAS;
 
-public class ResolveUtilTest extends LightPlatformCodeInsightFixtureTestCase {
+public class ResolveUtilTest extends PascalLightCodeInsightFixtureTestCase {
 
     @Override
     protected String getTestDataPath() {

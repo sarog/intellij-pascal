@@ -1,8 +1,10 @@
 package com.siberika.idea.pascal.lang;
 
-import com.intellij.lang.annotation.Annotation;
+import com.intellij.lang.annotation.AnnotationBuilder;
 import com.intellij.lang.annotation.AnnotationHolder;
 import com.intellij.lang.annotation.Annotator;
+import com.intellij.lang.annotation.HighlightSeverity;
+import com.intellij.openapi.project.IndexNotReadyException;
 import com.intellij.openapi.module.ModuleUtil;
 import com.intellij.openapi.util.io.FileUtil;
 import com.intellij.openapi.util.io.FileUtilRt;
@@ -58,20 +60,17 @@ import static com.siberika.idea.pascal.PascalBundle.message;
 public class PascalAnnotator implements Annotator {
 
     public void annotate(@NotNull PsiElement element, @NotNull AnnotationHolder holder) {
-        if ((element instanceof PascalNamedElement) && (PsiUtil.isRoutineName((PascalNamedElement) element))) {
-            PsiElement parent = element.getParent();
-            if (parent.getClass() == PasExportedRoutineImpl.class) {
-                annotateRoutineInInterface((PasExportedRoutineImpl) parent, holder);
-            } else if (parent.getClass() == PasRoutineImplDeclImpl.class) {
-                annotateRoutineInImplementation((PasRoutineImplDeclImpl) parent, holder);
-            }
+        if (element.getClass() == PasExportedRoutineImpl.class) {
+            annotateRoutineInInterface((PasExportedRoutineImpl) element, holder);
+        } else if (element.getClass() == PasRoutineImplDeclImpl.class) {
+            annotateRoutineInImplementation((PasRoutineImplDeclImpl) element, holder);
         }
 
         annotateModuleHead(element, holder);
 
-        //noinspection ConstantConditions
+        // noinspection ConstantConditions
         if (PsiUtil.isEntityName(element) && !PsiUtil.isLastPartOfMethodImplName((PascalNamedElement) element)) {
-            //noinspection ConstantConditions
+            // noinspection ConstantConditions
             PascalNamedElement namedElement = (PascalNamedElement) element;
             List<PsiElement> scopes = new SmartList<>();
             ResolveContext resolveContext = new ResolveContext(null, PasField.TYPES_ALL, true, scopes, null);
@@ -80,12 +79,15 @@ public class PascalAnnotator implements Annotator {
             boolean noTargets = Resolve.resolveExpr(fqn, resolveContext, (originalScope, scope, field, type) -> false);
 
             if (noTargets && !isVariantField(scopes)) {
-                Annotation ann = holder.createErrorAnnotation(element, message("ann.error.undeclared.identifier"));
+                AnnotationBuilder builder = holder.newAnnotation(HighlightSeverity.ERROR, message("ann.error.undeclared.identifier")).range(element.getTextRange());
                 PsiContext context = PsiUtil.getContext(namedElement);
                 Set<AddFixType> fixes = EnumSet.of(AddFixType.VAR, AddFixType.TYPE, AddFixType.CONST, AddFixType.ROUTINE, AddFixType.UNIT_FIND); // [*] => var type const routine
                 if (context == PsiContext.FQN_FIRST) {
-                    if (!ResolveUtil.findUnitsWithStub(namedElement.getProject(), ModuleUtil.findModuleForPsiElement(namedElement), namedElement.getName()).isEmpty()) {
-                        fixes.add(AddFixType.UNIT);
+                    try {
+                        if (!ResolveUtil.findUnitsWithStub(namedElement.getProject(), ModuleUtil.findModuleForPsiElement(namedElement), namedElement.getName()).isEmpty()) {
+                            fixes.add(AddFixType.UNIT);
+                        }
+                    } catch (IndexNotReadyException ignore) {
                     }
                 }
                 Iterator<PsiElement> scopesIterators = scopes.iterator();
@@ -94,7 +96,7 @@ public class PascalAnnotator implements Annotator {
                 boolean firstPart = true;
                 if (fqn.getParentIdent() instanceof PasFullyQualifiedIdent) {
                     firstPart = (PsiContext.FQN_FIRST == context) || (PsiContext.FQN_SINGLE == context)
-                            || (((PasFullyQualifiedIdent) fqn.getParentIdent()).getSubIdentList().size() == 1);
+                        || (((PasFullyQualifiedIdent) fqn.getParentIdent()).getSubIdentList().size() == 1);
                 }
                 if (firstPart && (scope instanceof PascalStructType) && (scopesIterators.hasNext())) {
                     PasEntityScope nearest = PsiUtil.getNearestAffectingScope(element);
@@ -134,19 +136,19 @@ public class PascalAnnotator implements Annotator {
                         case VAR: {
                             boolean priority = context != PsiContext.CALL;
                             if (!(scope instanceof PascalStructType)) {
-                                ann.registerFix(PascalActionDeclare.newActionCreateVar(message("action.create.var"), namedElement, null, priority, context != PsiContext.FOR ? null : "Integer"));
+                                builder.withFix(PascalActionDeclare.newActionCreateVar(message("action.create.var"), namedElement, null, priority, context != PsiContext.FOR ? null : "Integer"));
                             }
                             PsiElement adjustedScope = adjustScope(scope);
                             if (adjustedScope instanceof PascalStructType) {
                                 if (StrUtil.PATTERN_FIELD.matcher(name).matches()) {
-                                    ann.registerFix(PascalActionDeclare.newActionCreateVar(message("action.create.field"), namedElement, adjustedScope, priority, null));
+                                    builder.withFix(PascalActionDeclare.newActionCreateVar(message("action.create.field"), namedElement, adjustedScope, priority, null));
                                     if (context != PsiContext.PROPERTY_SPEC) {
-                                        ann.registerFix(PascalActionDeclare.newActionCreateProperty(message("action.create.property"), namedElement, null, adjustedScope, false));
+                                        builder.withFix(PascalActionDeclare.newActionCreateProperty(message("action.create.property"), namedElement, null, adjustedScope, false));
                                     }
                                 } else {
-                                    ann.registerFix(PascalActionDeclare.newActionCreateVar(message("action.create.field"), namedElement, adjustedScope, false, null));
+                                    builder.withFix(PascalActionDeclare.newActionCreateVar(message("action.create.field"), namedElement, adjustedScope, false, null));
                                     if (context != PsiContext.PROPERTY_SPEC) {
-                                        ann.registerFix(PascalActionDeclare.newActionCreateProperty(message("action.create.property"), namedElement, null, adjustedScope, priority));
+                                        builder.withFix(PascalActionDeclare.newActionCreateProperty(message("action.create.property"), namedElement, null, adjustedScope, priority));
                                     }
                                 }
                             }
@@ -155,21 +157,21 @@ public class PascalAnnotator implements Annotator {
                         case TYPE: {
                             boolean priority = name.startsWith("T");
                             if (!(scope instanceof PascalStructType) || (context != PsiContext.FQN_NEXT)) {
-                                ann.registerFix(PascalActionDeclare.newActionCreateType(namedElement, null, priority));
+                                builder.withFix(PascalActionDeclare.newActionCreateType(namedElement, null, priority));
                                 priority = false;             // lower priority for nested
                             }
-                            ann.registerFix(PascalActionDeclare.newActionCreateType(namedElement, adjustScope(scope), priority));
+                            builder.withFix(PascalActionDeclare.newActionCreateType(namedElement, adjustScope(scope), priority));
                             break;
                         }
                         case CONST: {
                             boolean priority = !StrUtil.hasLowerCaseChar(name);
                             if ((scope instanceof PascalStructType)) {
-                                ann.registerFix(PascalActionDeclare.newActionCreateConst(namedElement, null, priority));
+                                builder.withFix(PascalActionDeclare.newActionCreateConst(namedElement, null, priority));
                                 priority = false;             // lower priority for nested
                             } else {
-                                ann.registerFix(PascalActionDeclare.newActionCreateConst(namedElement, scope, priority));
+                                builder.withFix(PascalActionDeclare.newActionCreateConst(namedElement, scope, priority));
                             }
-                            ann.registerFix(PascalActionDeclare.newActionCreateConst(namedElement, adjustScope(scope), priority));
+                            builder.withFix(PascalActionDeclare.newActionCreateConst(namedElement, adjustScope(scope), priority));
                             break;
                         }
                         case ROUTINE: {
@@ -177,42 +179,43 @@ public class PascalAnnotator implements Annotator {
                             if (scope instanceof PascalStructType) {
                                 if (context == PsiContext.PROPERTY_SPEC) {
                                     PasClassPropertySpecifier spec = PsiTreeUtil.getParentOfType(namedElement, PasClassPropertySpecifier.class);
-                                    ann.registerFix(PascalActionDeclare.newActionCreateRoutine(message("action.create." + (ContextUtil.isPropertyGetter(spec) ? "getter" : "setter")),
-                                            namedElement, scope, null, priority, spec));
+                                    builder.withFix(PascalActionDeclare.newActionCreateRoutine(message("action.create." + (ContextUtil.isPropertyGetter(spec) ? "getter" : "setter")),
+                                        namedElement, scope, null, priority, spec));
                                 } else {
-                                    ann.registerFix(PascalActionDeclare.newActionCreateRoutine(message("action.create.method"), namedElement, scope, null, priority, null));
+                                    builder.withFix(PascalActionDeclare.newActionCreateRoutine(message("action.create.method"), namedElement, scope, null, priority, null));
                                 }
                             } else {
-                                ann.registerFix(PascalActionDeclare.newActionCreateRoutine(message("action.create.routine"), namedElement, scope, null, priority, null));
+                                builder.withFix(PascalActionDeclare.newActionCreateRoutine(message("action.create.routine"), namedElement, scope, null, priority, null));
                                 PsiElement adjustedScope = adjustScope(scope);
                                 if (adjustedScope instanceof PascalStructType) {
-                                    ann.registerFix(PascalActionDeclare.newActionCreateRoutine(message("action.create.method"), namedElement, adjustedScope, scope, priority, null));
+                                    builder.withFix(PascalActionDeclare.newActionCreateRoutine(message("action.create.method"), namedElement, adjustedScope, scope, priority, null));
                                 }
                             }
                             break;
                         }
                         case ENUM: {
-                            ann.registerFix(new PascalActionDeclare.ActionCreateEnum(message("action.create.enumConst"), namedElement, scope));
+                            builder.withFix(new PascalActionDeclare.ActionCreateEnum(message("action.create.enumConst"), namedElement, scope));
                             break;
                         }
                         case PARAMETER: {
-                            ann.registerFix(new PascalActionDeclare.ActionCreateParameter(namedElement, namedElement.getName(), scope));
+                            builder.withFix(new PascalActionDeclare.ActionCreateParameter(namedElement, namedElement.getName(), scope));
                             break;
                         }
                         case UNIT: {
-                            ann.registerFix(new UsesActions.AddUnitAction(message("action.add.uses", namedElement.getName()), namedElement.getName(), ContextUtil.belongsToInterface(namedElement)));
+                            builder.withFix(new UsesActions.AddUnitAction(message("action.add.uses", namedElement.getName()), namedElement.getName(), ContextUtil.belongsToInterface(namedElement)));
                             break;
                         }
                         case NEW_UNIT: {
-                            ann.registerFix(new UsesActions.NewUnitAction(message("action.create.unit"), namedElement.getName()));
+                            builder.withFix(new UsesActions.NewUnitAction(message("action.create.unit"), namedElement.getName()));
                             break;
                         }
                         case UNIT_FIND: {
-                            ann.registerFix(new UsesActions.SearchUnitAction(namedElement, ContextUtil.belongsToInterface(namedElement)));
+                            builder.withFix(new UsesActions.SearchUnitAction(namedElement, ContextUtil.belongsToInterface(namedElement)));
                             break;
                         }
                     }
                 }
+                builder.create();
             }
         }
     }
@@ -232,11 +235,12 @@ public class PascalAnnotator implements Annotator {
             String fn = element.getContainingFile().getName();
             String fileName = FileUtil.getNameWithoutExtension(fn);
             if (!nameIdent.getName().equalsIgnoreCase(fileName)) {
-                Annotation ann = holder.createErrorAnnotation(element, PascalBundle.message("ann.error.unit.name.notmatch"));
-                ann.registerFix(new PascalRenameAction(element, fileName, PascalBundle.message("action.module.rename")));
-                ann.registerFix(new PascalRenameAction(element.getContainingFile(),
-                        nameIdent.getName() + "." + FileUtilRt.getExtension(fn),
-                        PascalBundle.message("action.file.rename")));
+                AnnotationBuilder builder = holder.newAnnotation(HighlightSeverity.ERROR, PascalBundle.message("ann.error.unit.name.notmatch")).range(element.getTextRange());
+                builder.withFix(new PascalRenameAction(element, fileName, PascalBundle.message("action.module.rename")));
+                builder.withFix(new PascalRenameAction(element.getContainingFile(),
+                    nameIdent.getName() + "." + FileUtilRt.getExtension(fn),
+                    PascalBundle.message("action.file.rename")));
+                builder.create();
             }
         }
     }
@@ -266,9 +270,10 @@ public class PascalAnnotator implements Annotator {
      */
     private void annotateRoutineInInterface(PasExportedRoutineImpl routine, AnnotationHolder holder) {
         if (!PsiUtil.isFromBuiltinsUnit(routine) && PsiUtil.needImplementation(routine) && (null == SectionToggle.retrieveImplementation(routine, true))) {
-            Annotation ann = holder.createErrorAnnotation(routine, message("ann.error.missing.implementation"));
-            ann.registerFix(new PascalRoutineActions.ActionImplement(message("action.implement"), routine));
-            ann.registerFix(new PascalRoutineActions.ActionImplementAll(message("action.implement.all"), routine));
+            AnnotationBuilder builder = holder.newAnnotation(HighlightSeverity.ERROR, message("ann.error.missing.implementation")).range(routine.getTextRange());
+            builder.withFix(new PascalRoutineActions.ActionImplement(message("action.implement"), routine));
+            builder.withFix(new PascalRoutineActions.ActionImplementAll(message("action.implement.all"), routine));
+            builder.create();
         }
     }
 
@@ -279,16 +284,21 @@ public class PascalAnnotator implements Annotator {
      */
     private void annotateRoutineInImplementation(PasRoutineImplDeclImpl routine, AnnotationHolder holder) {
         if (null == SectionToggle.retrieveDeclaration(routine, true)) {
+            PsiElement nameElement = routine.getNameIdentifier() != null ? routine.getNameIdentifier() : routine;
             if (routine.getContainingScope() instanceof PasModule) {
                 if (((PasModule) routine.getContainingScope()).getUnitInterface() != null) {
-                    Annotation ann = holder.createInfoAnnotation(routine.getNameIdentifier() != null ? routine.getNameIdentifier() : routine, message("ann.error.missing.routine.declaration"));
-                    ann.registerFix(new PascalRoutineActions.ActionDeclare(message("action.declare.routine"), routine));
-                    ann.registerFix(new PascalRoutineActions.ActionDeclareAll(message("action.declare.routine.all"), routine));
+                    AnnotationBuilder builder = holder.newAnnotation(HighlightSeverity.INFORMATION, message("ann.error.missing.routine.declaration"))
+                        .range(nameElement.getTextRange());
+                    builder.withFix(new PascalRoutineActions.ActionDeclare(message("action.declare.routine"), routine));
+                    builder.withFix(new PascalRoutineActions.ActionDeclareAll(message("action.declare.routine.all"), routine));
+                    builder.create();
                 }
             } else {
-                Annotation ann = holder.createErrorAnnotation(routine.getNameIdentifier() != null ? routine.getNameIdentifier() : routine, message("ann.error.missing.method.declaration"));
-                ann.registerFix(new PascalRoutineActions.ActionDeclare(message("action.declare.method"), routine));
-                ann.registerFix(new PascalRoutineActions.ActionDeclareAll(message("action.declare.method.all"), routine));
+                AnnotationBuilder builder = holder.newAnnotation(HighlightSeverity.ERROR, message("ann.error.missing.method.declaration"))
+                    .range(nameElement.getTextRange());
+                builder.withFix(new PascalRoutineActions.ActionDeclare(message("action.declare.method"), routine));
+                builder.withFix(new PascalRoutineActions.ActionDeclareAll(message("action.declare.method.all"), routine));
+                builder.create();
             }
         }
     }

@@ -7,6 +7,7 @@ import com.siberika.idea.pascal.lang.psi.impl.PasField;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.Collections;
 import java.util.List;
 
 public class PasIdentStubImpl extends PasNamedStubBase<PascalIdentDecl> implements PasIdentStub {
@@ -16,7 +17,7 @@ public class PasIdentStubImpl extends PasNamedStubBase<PascalIdentDecl> implemen
     private PasField.Access access;
     private String value;
     private PasField.Kind typeKind;
-    private List<String> subMembers;                            // members which can be qualified by this ident as well as accessed directly (enums)
+    private List<String> subMembers; // members which can be qualified by this ident as well as accessed directly (enums)
 
     public PasIdentStubImpl(StubElement parent, String name, int flags, String containingUnitName,
                             PasField.FieldType kind, String typeString, PasField.Kind typeKind,
@@ -26,7 +27,7 @@ public class PasIdentStubImpl extends PasNamedStubBase<PascalIdentDecl> implemen
         this.kind = kind;
         this.typeString = typeString;
         this.typeKind = typeKind;
-        this.subMembers = subMembers;
+        this.subMembers = subMembers != null ? subMembers : Collections.emptyList();
         this.access = access;
         this.value = value;
     }
@@ -61,7 +62,7 @@ public class PasIdentStubImpl extends PasNamedStubBase<PascalIdentDecl> implemen
     @NotNull
     @Override
     public List<String> getSubMembers() {
-        return subMembers;
+        return subMembers != null ? subMembers : Collections.emptyList();
     }
 
     @NotNull

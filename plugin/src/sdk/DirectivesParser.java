@@ -56,7 +56,6 @@ class DirectivesParser {
                 public void characters(char ch[], int start, int length) throws SAXException {
                     sb.append(ch, start, length);
                 }
-
             };
 
             saxParser.parse(stream, handler);

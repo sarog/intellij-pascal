@@ -2,7 +2,6 @@ package com.siberika.idea.pascal.sdk;
 
 import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
-import com.intellij.codeInspection.SmartHashMap;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.projectRoots.Sdk;
 import com.intellij.openapi.projectRoots.SdkAdditionalData;
@@ -13,7 +12,7 @@ import com.siberika.idea.pascal.jps.sdk.PascalCompilerFamily;
 import com.siberika.idea.pascal.jps.sdk.PascalSdkData;
 import com.siberika.idea.pascal.jps.util.SysUtils;
 import com.siberika.idea.pascal.util.StrUtil;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.jdom.Element;
 import org.jetbrains.annotations.NonNls;
 import org.jetbrains.annotations.NotNull;
@@ -21,6 +20,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.io.File;
 import java.io.InputStream;
+import java.nio.file.Path;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
@@ -49,6 +49,18 @@ public abstract class BasePascalSdkType extends SdkType {
     protected BasePascalSdkType(@NonNls String name, @NonNls PascalCompilerFamily compilerFamily) {
         super(name);
         this.compilerFamily = compilerFamily.name();
+    }
+
+    /**
+     * 263+ SDK home suggestion hook: SdkType.suggestHomePath() (no-arg) is deprecated there and
+     * the base implementation of this overload delegates back to it virtually, so the subclasses'
+     * no-arg overrides keep working on 261+. On 243-25x the no-arg method is abstract and called
+     * directly, so both overrides must stay; this one is simply never invoked there.
+     */
+    @Nullable
+    @Override
+    public String suggestHomePath(@NotNull Path path) {
+        return suggestHomePath();
     }
 
     @NotNull
@@ -148,7 +160,7 @@ public abstract class BasePascalSdkType extends SdkType {
                 LOG.info("Error getting default defines", e);
             }
         }
-        return new SmartHashMap<String, Define>();
+        return new HashMap<String, Define>();
     }
 
     public static Map<String, Directive> getDirectives(@NotNull Sdk sdk, String version) {
@@ -174,7 +186,7 @@ public abstract class BasePascalSdkType extends SdkType {
                 LOG.info("Error getting compiler directives", e);
             }
         }
-        return new SmartHashMap<String, Directive>();
+        return new HashMap<String, Directive>();
     }
 
     public static void invalidateSdkCaches() {

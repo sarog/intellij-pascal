@@ -11,6 +11,7 @@ import com.siberika.idea.pascal.lang.psi.PasTypes;
 import org.jetbrains.annotations.NotNull;
 
 public abstract class PascalLexer extends DelegateLexer implements PasTypes {
+
     public static final TokenSet KEYWORDS = TokenSet.create(
             BEGIN, END,
             CLASS, DISPINTERFACE,
@@ -100,6 +101,7 @@ public abstract class PascalLexer extends DelegateLexer implements PasTypes {
     }
 
     public static class ParsingPascalLexer extends PascalLexer {
+
         public ParsingPascalLexer(Project project, VirtualFile virtualFile) {
             super(new FlexAdapter(new PascalFlexLexerImpl(null, project, virtualFile, false)));
         }

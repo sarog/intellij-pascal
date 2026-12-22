@@ -42,7 +42,7 @@ public class SdkSwitchAction extends AnAction implements DumbAware {
                 model.reset(project);
                 Sdk currentSdk = model.getProjectSdk();
                 int selectedIndex = -1;
-                List<Sdk> pascalSdks = new ArrayList<Sdk>();
+                List<Sdk> pascalSdks = new ArrayList<>();
                 for (Sdk sdk : model.getSdks()) {
                     if (sdk.getSdkType() instanceof BasePascalSdkType) {
                         if (currentSdk == sdk) {
@@ -51,7 +51,7 @@ public class SdkSwitchAction extends AnAction implements DumbAware {
                         pascalSdks.add(sdk);
                     }
                 }
-                BaseListPopupStep step = new BaseListPopupStepSdkChoice(project, PascalBundle.message("ui.sdkSwitch.title"), pascalSdks);
+                BaseListPopupStep<Sdk> step = new BaseListPopupStepSdkChoice(project, PascalBundle.message("ui.sdkSwitch.title"), pascalSdks);
                 step.setDefaultOptionIndex(selectedIndex);
                 popup = new ListPopupImpl(step);
                 InputEvent event = e.getInputEvent();
@@ -73,7 +73,7 @@ public class SdkSwitchAction extends AnAction implements DumbAware {
         }
 
         @Override
-        public PopupStep onChosen(Sdk selectedValue, boolean finalChoice) {
+        public PopupStep<?> onChosen(Sdk selectedValue, boolean finalChoice) {
             ApplicationManager.getApplication().runWriteAction(new Runnable() {
                 @Override
                 public void run() {

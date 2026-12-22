@@ -6,14 +6,14 @@ import com.intellij.psi.PsiReferenceService;
 import org.jetbrains.annotations.NotNull;
 
 public abstract class PascalInheritedCall extends PascalPsiElementImpl {
+
     public PascalInheritedCall(final ASTNode node) {
         super(node);
     }
 
-    @NotNull
     @Override
+    @NotNull
     public PsiReference[] getReferences() {
         return PsiReferenceService.getService().getContributedReferences(this);
     }
-
 }

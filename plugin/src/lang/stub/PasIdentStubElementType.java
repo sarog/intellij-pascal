@@ -31,8 +31,9 @@ public class PasIdentStubElementType extends ILightStubElementType<PasIdentStub,
         INSTANCE = this;
     }
 
+    @NotNull
     @Override
-    public PasIdentStub createStub(LighterAST tree, LighterASTNode node, StubElement parentStub) {
+    public PasIdentStub createStub(@NotNull LighterAST tree, @NotNull LighterASTNode node, @NotNull StubElement parentStub) {
         return new PasIdentStubImpl(parentStub, "-", 0, ".",
                 PasField.FieldType.VARIABLE, null, null,
                 PasField.Access.READWRITE, null, Collections.emptyList());

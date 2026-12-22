@@ -11,6 +11,7 @@ import java.util.List;
  * Date: 04/09/2016
  */
 public class Directive {
+
     private static final Collection<String> DEFINES = Arrays.asList("$IFDEF", "$IFNDEF", "$UNDEF");
     // description
     public String desc;
@@ -21,7 +22,7 @@ public class Directive {
         if (values != null) {
             values.add(value);
         } else {
-            values = new SmartList<String>(value);
+            values = new SmartList<>(value);
         }
     }
 

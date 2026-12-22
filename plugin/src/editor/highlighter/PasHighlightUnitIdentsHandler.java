@@ -36,12 +36,12 @@ public class PasHighlightUnitIdentsHandler extends HighlightUsagesHandlerBase<Ps
     }
 
     @Override
-    protected void selectTargets(List<PsiElement> targets, Consumer<List<PsiElement>> selectionConsumer) {
+    protected void selectTargets(List<? extends PsiElement> targets, Consumer<? super List<? extends PsiElement>> selectionConsumer) {
         selectionConsumer.consume(targets);
     }
 
     @Override
-    public void computeUsages(List<PsiElement> targets) {
+    public void computeUsages(List<? extends PsiElement> targets) {
         PasModule pasModule = PsiUtil.getElementPasModule(target);
         if (null == pasModule) {
             return;

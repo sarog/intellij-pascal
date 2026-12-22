@@ -29,12 +29,13 @@ import java.util.List;
  * Date: 14/01/2013
  */
 public class PascalModuleOptionsEditor implements ModuleConfigurationEditor {
+
     final ModuleConfigurationState state;
     final Module module;
 
     private JComponent myComponent;
     private TextFieldWithBrowseButton exePathEdit;
-    private JComboBox mainFileCBox;
+    private JComboBox<?> mainFileCBox;
 
     public PascalModuleOptionsEditor(ModuleConfigurationState state, Module module) {
         assert PascalModuleType.isPascalModule(module);
@@ -75,13 +76,14 @@ public class PascalModuleOptionsEditor implements ModuleConfigurationEditor {
         final JPanel panel = new JPanel(new GridBagLayout());
 
         panel.add(new JLabel(PascalBundle.message("ui.module.options.editor.mainFile.label")),
-                new GridBagConstraints(0,0,1,1,0.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.NONE, new Insets(10, 6, 6, 0), 0, 0));
+                new GridBagConstraints(0, 0, 1, 1, 0.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.NONE, new Insets(10, 6, 6, 0), 0, 0));
         panel.add(new JLabel(PascalBundle.message("ui.module.options.editor.exePath.label")),
-                new GridBagConstraints(0,1,1,1,0.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.NONE, new Insets(10, 6, 6, 0), 0, 0));
+                new GridBagConstraints(0, 1, 1, 1, 0.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.NONE, new Insets(10, 6, 6, 0), 0, 0));
 
         final ModuleFileIndex index = ModuleRootManager.getInstance(module).getFileIndex();
-        final List<VirtualFile> pascalFiles = new ArrayList<VirtualFile>();
+        final List<VirtualFile> pascalFiles = new ArrayList<>();
         index.iterateContent(new CollectingContentIterator() {
+
             @NotNull
             @Override
             public List<VirtualFile> getFiles() {
@@ -89,7 +91,7 @@ public class PascalModuleOptionsEditor implements ModuleConfigurationEditor {
             }
 
             @Override
-            public boolean processFile(VirtualFile fileOrDir) {
+            public boolean processFile(@NotNull VirtualFile fileOrDir) {
                 if (fileOrDir.isValid() && !fileOrDir.isDirectory()
                     && PascalFileType.INSTANCE.equals(fileOrDir.getFileType())) {
                     pascalFiles.add(fileOrDir);
@@ -98,12 +100,11 @@ public class PascalModuleOptionsEditor implements ModuleConfigurationEditor {
             }
         });
 
-        mainFileCBox = new ComboBox(pascalFiles.toArray());
+        mainFileCBox = new ComboBox<>(pascalFiles.toArray());
         panel.add(mainFileCBox,
                 new GridBagConstraints(1, 0, 1, 1, 1.0, 0.0, GridBagConstraints.NORTHWEST, GridBagConstraints.HORIZONTAL, new Insets(6, 6, 6, 6), 0, 0));
 
         FileChooserDescriptor fileChooserDescriptor = FileChooserDescriptorFactory.createSingleFolderDescriptor();
-        //noinspection DialogTitleCapitalization
         fileChooserDescriptor.setTitle(PascalBundle.message("title.choose.directory"));
         exePathEdit = new TextFieldWithBrowseButton();
         exePathEdit.addBrowseFolderListener(new TextBrowseFolderListener(fileChooserDescriptor));

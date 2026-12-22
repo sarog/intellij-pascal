@@ -32,6 +32,7 @@ import java.util.List;
  * Date: 26/11/2015
  */
 public class TreeViewStruct extends DialogWrapper {
+
     private final Collection<PasEntityScope> structs;
     private final Filter<PasField> filter;
     private Tree myTree;
@@ -84,6 +85,7 @@ public class TreeViewStruct extends DialogWrapper {
         });
 
         new DoubleClickListener() {
+
             @Override
             protected boolean onDoubleClick(MouseEvent e) {
                 final TreePath path = myTree.getPathForLocation(e.getX(), e.getY());
@@ -96,12 +98,7 @@ public class TreeViewStruct extends DialogWrapper {
         }.installOn(myTree);
 
         myTree.addTreeSelectionListener(
-                new TreeSelectionListener() {
-                    @Override
-                    public void valueChanged(final TreeSelectionEvent e) {
-                        handleSelectionChanged();
-                    }
-                }
+            e -> handleSelectionChanged()
         );
 
         new TreeSpeedSearch(myTree);

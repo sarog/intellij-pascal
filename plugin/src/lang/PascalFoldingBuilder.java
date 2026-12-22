@@ -46,7 +46,7 @@ import com.siberika.idea.pascal.lang.psi.PascalPsiElement;
 import com.siberika.idea.pascal.lang.psi.PascalQualifiedIdent;
 import com.siberika.idea.pascal.lang.psi.impl.PasRoutineImplDeclImpl;
 import com.siberika.idea.pascal.util.PsiUtil;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -319,11 +319,7 @@ public class PascalFoldingBuilder extends FoldingBuilderEx implements DumbAware 
     }
 
     private FoldingDescriptor createNamedFoldingDescriptor(ASTNode node, TextRange textRange, FoldingGroup group, String placeholderText, boolean collapseByDefault, Set<Object> dependencies) {
-        try {
-            return new NamedFoldingDescriptor(node, textRange, group, placeholderText, collapseByDefault, dependencies);
-        } catch (Throwable t) {
-            return new NamedFoldingDescriptor(node, textRange, group, placeholderText);
-        }
+        return new FoldingDescriptor(node, textRange, group, placeholderText, collapseByDefault, dependencies);
     }
 
     private boolean isCollapseDocs() {

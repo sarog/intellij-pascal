@@ -7,6 +7,7 @@ import com.intellij.openapi.vfs.VirtualFile;
  * Date: 06/09/2016
  */
 public class Define {
+
     public final String name;
     public final VirtualFile virtualFile;
     public final int offset;

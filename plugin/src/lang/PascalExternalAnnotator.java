@@ -2,6 +2,7 @@ package com.siberika.idea.pascal.lang;
 
 import com.intellij.lang.annotation.AnnotationHolder;
 import com.intellij.lang.annotation.ExternalAnnotator;
+import com.intellij.lang.annotation.HighlightSeverity;
 import com.intellij.openapi.application.ApplicationManager;
 import com.intellij.openapi.diagnostic.Logger;
 import com.intellij.openapi.editor.Document;
@@ -65,7 +66,7 @@ public class PascalExternalAnnotator extends ExternalAnnotator<PascalAnnotatorIn
         final PascalSdkData sdkData = isPascalSdk(sdk) ? BasePascalSdkType.getAdditionalData(sdk) : null;
         String family = sdkData != null ? sdkData.getString(PascalSdkData.Keys.COMPILER_FAMILY) : null;
         PascalBackendCompiler compiler = family != null ? PascalBackendCompiler.getCompiler(PascalCompilerFamily.of(family), CompilerMessager.NO_OP_MESSAGER) : null;
-        File tempDir = module.getComponent(ModuleService.class).getSyntaxCheckTempDir();
+        File tempDir = ModuleService.getInstance(module).getSyntaxCheckTempDir();
         final ArrayList<String> commandLine = new ArrayList<>();
         final boolean perform = (compiler != null) && compiler.createSyntaxCheckCommandImpl(sdk.getHomePath(), collectedInfo.getFile().getVirtualFile().getPath(), sdkData,
                 collectSourcePaths(sdk, module), commandLine, tempDir.getAbsolutePath());
@@ -117,15 +118,10 @@ public class PascalExternalAnnotator extends ExternalAnnotator<PascalAnnotatorIn
         }
         for (PascalSyntaxCheckResult.AnnotationItem result : annotationResult.getResults()) {
             final TextRange range = getRange(file, doc, result);
-            if (result.severity == PascalSyntaxCheckResult.SEVERITY.ERROR) {
-                holder.createErrorAnnotation(range, result.msg);
-            } else if (result.severity == PascalSyntaxCheckResult.SEVERITY.WARNING) {
-                holder.createWarningAnnotation(range, result.msg);
-            } else if (result.severity == PascalSyntaxCheckResult.SEVERITY.HINT) {
-                holder.createWeakWarningAnnotation(range, result.msg);
-            } else {
-                holder.createInfoAnnotation(range, result.msg);
-            }
+            HighlightSeverity severity = result.severity == PascalSyntaxCheckResult.SEVERITY.ERROR ? HighlightSeverity.ERROR :
+                result.severity == PascalSyntaxCheckResult.SEVERITY.WARNING ? HighlightSeverity.WARNING :
+                    result.severity == PascalSyntaxCheckResult.SEVERITY.HINT ? HighlightSeverity.WEAK_WARNING : HighlightSeverity.INFORMATION;
+            holder.newAnnotation(severity, result.msg).range(range).create();
         }
     }
 

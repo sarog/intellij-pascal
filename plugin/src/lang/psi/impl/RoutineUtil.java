@@ -40,6 +40,47 @@ public class RoutineUtil {
 
     static final TokenSet FUNCTION_KEYWORDS = TokenSet.create(PasTypes.FUNCTION, PasTypes.OPERATOR);
 
+    /**
+     * Replaces PsiTreeUtil.findChildByFilter(TokenSet) removed from the platform in 2024+:
+     * returns the first direct child of the parent whose element type is contained in the filter.
+     */
+    static PsiElement findChildByFilter(PsiElement parent, TokenSet filter) {
+        for (PsiElement child = parent.getFirstChild(); child != null; child = child.getNextSibling()) {
+            if (filter.contains(child.getNode().getElementType())) {
+                return child;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Effective formal parameters count for call resolution: an implementation with omitted formal parameter
+     * section takes the parameters of its declaration. Unlike getFormalParameterNames(), this must not feed the
+     * helper cache, as it may be called while module members are being built.
+     */
+    public static int getEffectiveFormalParameterCount(PascalRoutine routine) {
+        List<String> parameterNames = routine.getFormalParameterNames();
+        if (!parameterNames.isEmpty() || !(routine instanceof PasRoutineImplDecl)) {
+            return parameterNames.size();
+        }
+        PasEntityScope scope = routine.getContainingScope();
+        if (scope instanceof PascalModuleImpl) {
+            String name = routine.getName();
+            for (PasField field : ((PascalModuleImpl) scope).getPublicFields()) {
+                if (field.fieldType != PasField.FieldType.ROUTINE) {
+                    continue;
+                }
+                String fieldName = field.name;
+                int paren = fieldName.indexOf('(');
+                fieldName = paren >= 0 ? fieldName.substring(0, paren) : fieldName;
+                if (fieldName.equalsIgnoreCase(name) && (field.getElement() instanceof PascalRoutine)) {
+                    return PsiUtil.getFormalParameters(((PascalRoutine) field.getElement()).getFormalParameterSection()).size();
+                }
+            }
+        }
+        return parameterNames.size();
+    }
+
     private static final Pattern PATTERN_CONSTRAINT = Pattern.compile(":\\s*\\w+");
 
     static String calcKey(PascalRoutine routine) {

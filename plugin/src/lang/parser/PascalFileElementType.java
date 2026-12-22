@@ -30,7 +30,7 @@ public class PascalFileElementType extends IStubFileElementType<PsiFileStub<Pasc
     @Override
     protected ASTNode doParseContents(@NotNull ASTNode chameleon, @NotNull PsiElement psi) {
         Project project = psi.getProject();
-        PascalProjectService service = project.getComponent(PascalProjectService.class);
+        PascalProjectService service = PascalProjectService.getInstance(project);
         // store file being parsed to retrieve in lexer
         service.setData(PascalProjectService.KEY_PARSING, psi.getContainingFile().getVirtualFile());
         return super.doParseContents(chameleon, psi);

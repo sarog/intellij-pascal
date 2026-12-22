@@ -248,7 +248,7 @@ public abstract class PascalRoutineImpl extends PasScopeImpl implements PascalRo
     }
 
     public boolean isFunction() {
-        return findChildByFilter(RoutineUtil.FUNCTION_KEYWORDS) != null;
+        return RoutineUtil.findChildByFilter(this, RoutineUtil.FUNCTION_KEYWORDS) != null;
     }
 
     @Override

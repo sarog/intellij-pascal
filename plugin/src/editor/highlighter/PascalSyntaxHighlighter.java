@@ -15,7 +15,6 @@ public class PascalSyntaxHighlighter extends PascalSyntaxHighlighterBase {
     final Project project;
     final VirtualFile virtualFile;
 
-    @SuppressWarnings("deprecation")
     public PascalSyntaxHighlighter(final Project project, final VirtualFile virtualFile) {
         super();
         this.project = project;

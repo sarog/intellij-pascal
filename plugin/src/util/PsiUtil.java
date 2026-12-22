@@ -40,7 +40,7 @@ import com.siberika.idea.pascal.lang.psi.impl.PascalExpression;
 import com.siberika.idea.pascal.lang.references.ResolveUtil;
 import com.siberika.idea.pascal.lang.stub.PasNamedStub;
 import com.siberika.idea.pascal.sdk.BuiltinsParser;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -89,18 +89,15 @@ public class PsiUtil {
             return ContainerUtil.emptyList();
         }
 
-        PsiElementProcessor.CollectElements<T> processor = new PsiElementProcessor.CollectElements<T>() {
-            @Override
-            public boolean execute(@NotNull T each) {
-                if (each == element) return true;
-                if (PsiTreeUtil.instanceOf(each, classes)) {
-                    return super.execute(each);
-                }
-                return true;
+        List<T> result = new SmartList<>();
+        PsiTreeUtil.processElements(element, (PsiElementProcessor<? super PsiElement>) each -> {
+            if (each == element) return true;
+            if (PsiTreeUtil.instanceOf(each, classes)) {
+                result.add((T) each);
             }
-        };
-        PsiTreeUtil.processElements(element, processor);
-        return processor.getCollection();
+            return true;
+        });
+        return result;
     }
 
     @NotNull

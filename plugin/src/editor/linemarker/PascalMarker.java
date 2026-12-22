@@ -27,12 +27,15 @@ import com.siberika.idea.pascal.util.EditorUtil;
 import java.util.Collections;
 
 public class PascalMarker {
+
     private final GutterIconNavigationHandler<PsiElement> handler;
+    private final String tooltipText;
     private final Function<PsiElement, String> tooltip;
 
-    private PascalMarker(GutterIconNavigationHandler<PsiElement> handler, Function<PsiElement, String> tooltip) {
+    private PascalMarker(GutterIconNavigationHandler<PsiElement> handler, String tooltipText) {
         this.handler = handler;
-        this.tooltip = tooltip;
+        this.tooltipText = tooltipText;
+        this.tooltip = new ConstantFunction<>(tooltipText);
     }
 
     public static PascalMarker SECTION_TOGGLE = new PascalMarker(
@@ -47,7 +50,7 @@ public class PascalMarker {
                     EditorUtil.navigateTo(e, PascalBundle.message("navigate.title.toggle.section"), null, Collections.singletonList(target));
                 }
             },
-            new ConstantFunction<>(PascalBundle.message("navigate.title.toggle.section"))
+            PascalBundle.message("navigate.title.toggle.section")
     );
 
     public static PascalMarker GOTO_SUPER = new PascalMarker(
@@ -62,7 +65,7 @@ public class PascalMarker {
                     return GotoSuper.search(element);
                 }
             },
-            new ConstantFunction<>(PascalBundle.message("navigate.title.goto.super"))
+            PascalBundle.message("navigate.title.goto.super")
     );
 
     public static PascalMarker DESCENDING_ENTITIES = new PascalMarker(
@@ -77,7 +80,7 @@ public class PascalMarker {
                     return DescendingEntities.getQuery(element, GlobalSearchScope.allScope(PsiUtilCore.getProjectInReadAction(element)));
                 }
             },
-            new ConstantFunction<>(PascalBundle.message("navigate.title.goto.subclassed"))
+            PascalBundle.message("navigate.title.goto.subclassed")
     );
 
     private static final EmptyQuery<PascalModule> USED_BY_EMPTY_QUERY = new EmptyQuery<>();
@@ -95,7 +98,7 @@ public class PascalMarker {
                     return moduleHead != null ? UsedBy.getQuery(moduleHead) : USED_BY_EMPTY_QUERY;
                 }
             },
-            new ConstantFunction<>(PascalBundle.message("navigate.title.used.by"))
+            PascalBundle.message("navigate.title.used.by")
     );
 
     private static final EmptyQuery<PascalStructType> HELPERS_EMPTY_QUERY = new EmptyQuery<>();
@@ -116,7 +119,7 @@ public class PascalMarker {
                     }
                 }
             },
-            new ConstantFunction<>(PascalBundle.message("navigate.title.goto.helper"))
+            PascalBundle.message("navigate.title.goto.helper")
     );
 
     public GutterIconNavigationHandler<PsiElement> getHandler() {
@@ -125,5 +128,12 @@ public class PascalMarker {
 
     public Function<PsiElement, String> getTooltip() {
         return tooltip;
+    }
+
+    /**
+     * Accessible name for the gutter icon (screen readers).
+     */
+    public String getAccessibleName() {
+        return tooltipText;
     }
 }

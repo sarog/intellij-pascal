@@ -31,6 +31,7 @@ import java.util.List;
  */
 public class PascalReference extends PsiPolyVariantReferenceBase<PascalNamedElement> {
         //PsiReferenceBase<PascalNamedElement> {
+
     private static final Logger LOG = Logger.getInstance(PascalReference.class);
     private final String key;
 

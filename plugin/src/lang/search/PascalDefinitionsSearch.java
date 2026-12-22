@@ -134,31 +134,37 @@ public class PascalDefinitionsSearch extends QueryExecutorBase<PasEntityScope, D
         final boolean includeNonProjectItems = PsiUtil.isFromLibrary(parent);
 
         final GlobalSearchScope scope = PascalClassByNameContributor.getScope(project, includeNonProjectItems);
-        boolean result = index.processAllKeys(PascalStructIndex.KEY, new Processor<String>() {
-                    @Override
-                    public boolean process(String key) {
-                        for (PascalStructType type : StubIndex.getElements(PascalStructIndex.KEY, key, project, scope, PascalStructType.class)) {
-                            String uname = type.getUniqueName();
-                            List<String> parents = type.getParentNames();
-                            for (String parentToCheck : parents) {
-                                if (parentToCheck.toUpperCase().endsWith(name)) {
-                                    PasEntityScope resolved = resolveParent(parent, type, parentToCheck);
-                                    if (elementsEqual(project, parent, resolved)) {
-                                        if (!processor.process(type)) {
-                                            return false;
-                                        }
-                                        if (recursive && !processedParents.contains(uname)) {
-                                            processedParents.add(uname);
-                                            toProcessRecursive.add(type);
-                                        }
-                                    }
-                                }
+        // Collect keys first before processAllKeys() to avoid deadlocks on 263+
+        final List<String> allKeys = new SmartList<>();
+        index.processAllKeys(PascalStructIndex.KEY, allKeys::add, scope, null);
+        boolean result = true;
+        for (String key : allKeys) {
+            for (PascalStructType type : StubIndex.getElements(PascalStructIndex.KEY, key, project, scope, PascalStructType.class)) {
+                String uname = type.getUniqueName();
+                List<String> parents = type.getParentNames();
+                for (String parentToCheck : parents) {
+                    if (parentToCheck.toUpperCase().endsWith(name)) {
+                        PasEntityScope resolved = resolveParent(parent, type, parentToCheck);
+                        if (elementsEqual(project, parent, resolved)) {
+                            if (!processor.process(type)) {
+                                result = false;
+                                break;
+                            }
+                            if (recursive && !processedParents.contains(uname)) {
+                                processedParents.add(uname);
+                                toProcessRecursive.add(type);
                             }
                         }
-                        return true;
                     }
-                },
-                scope, null);
+                }
+                if (!result) {
+                    break;
+                }
+            }
+            if (!result) {
+                break;
+            }
+        }
         if (recursive) {
             for (PascalStructType type : toProcessRecursive) {
                 if (!processDescendingStructs(processedParents, type, true, processor, rCnt + 1)) {

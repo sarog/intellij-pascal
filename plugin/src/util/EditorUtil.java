@@ -5,7 +5,6 @@ import com.intellij.codeInsight.hint.HintManager;
 import com.intellij.codeInsight.hint.HintUtil;
 import com.intellij.ide.DataManager;
 import com.intellij.ide.util.DefaultPsiElementCellRenderer;
-import com.intellij.ide.util.PsiElementModuleRenderer;
 import com.intellij.openapi.actionSystem.DataContext;
 import com.intellij.openapi.actionSystem.IdeActions;
 import com.intellij.openapi.application.ApplicationManager;
@@ -20,10 +19,11 @@ import com.intellij.psi.PsiDocumentManager;
 import com.intellij.psi.PsiElement;
 import com.intellij.psi.PsiFile;
 import com.intellij.ui.awt.RelativePoint;
+import com.intellij.util.TextWithIcon;
 import com.siberika.idea.pascal.lang.psi.PasEntityScope;
 import com.siberika.idea.pascal.lang.psi.PascalNamedElement;
 import com.siberika.idea.pascal.lang.references.ResolveUtil;
-import org.apache.commons.lang.StringUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.jetbrains.annotations.Nullable;
 
 import javax.swing.*;
@@ -40,13 +40,13 @@ public class EditorUtil {
     public static final int NO_ITEMS_HINT_TIMEOUT_MS = 2000;
 
     public static <T extends PsiElement> void navigateTo(Editor editor, String title, Collection<T> targets) {
-        PsiElementListNavigator.openTargets(editor, targets.toArray(new NavigatablePsiElement[targets.size()]),
-                title, null, new MyPsiElementCellRenderer());
+        PsiElementListNavigator.openTargets(editor, targets.toArray(new NavigatablePsiElement[0]),
+                title, null, new MyPsiElementCellRenderer(), null);
     }
 
     public static <T extends PsiElement> void navigateTo(MouseEvent event, String title, @Nullable String emptyTitle, Collection<T> targets) {
         if (!targets.isEmpty()) {
-            PsiElementListNavigator.openTargets(event, targets.toArray(new NavigatablePsiElement[targets.size()]),
+            PsiElementListNavigator.openTargets(event, targets.toArray(new NavigatablePsiElement[0]),
                     title, null, new MyPsiElementCellRenderer());
         } else if (!StringUtils.isEmpty(emptyTitle)) {
             showErrorHint(emptyTitle, new RelativePoint(event));
@@ -86,17 +86,11 @@ public class EditorUtil {
 
         @Nullable
         @Override
-        protected DefaultListCellRenderer getRightCellRenderer(final Object value) {
-            return new PsiElementModuleRenderer() {
-                @Override
-                public String getText() {
-                    if (value instanceof PsiElement) {
-                        return getRightText((PsiElement) value);
-                    } else {
-                        return super.getText();
-                    }
-                }
-            };
+        protected TextWithIcon getItemLocation(final Object value) {
+            if (value instanceof PsiElement) {
+                return new TextWithIcon(getRightText((PsiElement) value), null);
+            }
+            return super.getItemLocation(value);
         }
 
         @Override

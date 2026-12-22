@@ -11,6 +11,7 @@ import java.util.List;
  * Date: 29/01/2015
  */
 public interface PascalStructType<StubT extends PasStructStub> extends PasEntityScope, PascalStubElement<StubT>, HasTypeParameters {
+
     @Nullable
     PasClassParent getClassParent();
     @NotNull

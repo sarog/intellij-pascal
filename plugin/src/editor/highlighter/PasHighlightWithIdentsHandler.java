@@ -27,6 +27,7 @@ import java.util.List;
  * Highlight all identifiers in WITH statement which come from the scope under cursor or all identifiers from WITH scopes when cursor is on WITH keyword
  */
 public class PasHighlightWithIdentsHandler extends HighlightUsagesHandlerBase<PsiElement> {
+
     private final PsiElement target;
 
     PasHighlightWithIdentsHandler(Editor editor, PsiFile file, PsiElement target) {
@@ -40,12 +41,12 @@ public class PasHighlightWithIdentsHandler extends HighlightUsagesHandlerBase<Ps
     }
 
     @Override
-    protected void selectTargets(List<PsiElement> targets, Consumer<List<PsiElement>> selectionConsumer) {
+    protected void selectTargets(List<? extends PsiElement> targets, Consumer<? super List<? extends PsiElement>> selectionConsumer) {
         selectionConsumer.consume(targets);
     }
 
     @Override
-    public void computeUsages(List<PsiElement> targets) {
+    public void computeUsages(List<? extends PsiElement> targets) {
         PasWithStatement with;
         PsiElement expr = null;
         if (target.getParent() instanceof PasWithStatement) {

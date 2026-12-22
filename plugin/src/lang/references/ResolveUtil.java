@@ -62,6 +62,7 @@ import com.siberika.idea.pascal.util.StrUtil;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.EnumSet;
@@ -99,14 +100,12 @@ public class ResolveUtil {
                     modules.addAll(StubIndex.getElements(PascalModuleIndex.KEY, namespace.toUpperCase() + dotKey, project, scope, PascalModule.class));
                 }
         } else {
-            Processor<String> processor = new Processor<String>() {
-                @Override
-                public boolean process(String key) {
-                    modules.addAll(StubIndex.getElements(PascalModuleIndex.KEY, key.toUpperCase(), project, scope, PascalModule.class));
-                    return true;
-                }
-            };
-            StubIndex.getInstance().processAllKeys(PascalModuleIndex.KEY, processor, scope, null);
+            // Collect keys first before processAllKeys(), else we get deadlocks on 263+
+            List<String> allKeys = new ArrayList<>();
+            StubIndex.getInstance().processAllKeys(PascalModuleIndex.KEY, allKeys::add, scope, null);
+            for (String indexKey : allKeys) {
+                modules.addAll(StubIndex.getElements(PascalModuleIndex.KEY, indexKey.toUpperCase(), project, scope, PascalModule.class));
+            }
         }
         if ((null == key) || BuiltinsParser.UNIT_NAME_BUILTINS.equalsIgnoreCase(key)) {
             modules.add(BuiltinsParser.getBuiltinsModule(project));

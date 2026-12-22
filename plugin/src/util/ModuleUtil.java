@@ -23,7 +23,6 @@ import com.intellij.psi.search.GlobalSearchScope;
 import com.intellij.util.CommonProcessors;
 import com.intellij.util.SmartList;
 import com.intellij.util.containers.ArrayListSet;
-import com.intellij.util.indexing.FileBasedIndex;
 import com.siberika.idea.pascal.jps.sdk.PascalSdkData;
 import com.siberika.idea.pascal.jps.util.FileUtil;
 import com.siberika.idea.pascal.module.PascalModuleType;
@@ -73,7 +72,7 @@ public class ModuleUtil {
                     nameVariants.add(name.substring(0, 8) + "." + fileType.getDefaultExtension());
                 }
                 for (String unitName : nameVariants) {
-                    res.addAll(FileBasedIndex.getInstance().getContainingFiles(FilenameIndex.NAME, unitName,
+                    res.addAll(FilenameIndex.getVirtualFilesByName(unitName,
                             GlobalSearchScope.moduleWithDependenciesAndLibrariesScope(module)));
                 }
                 return res;

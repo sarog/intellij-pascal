@@ -24,6 +24,10 @@ public class IntentionTest extends UsefulTestCase {
         myFixture.setTestDataPath("testData/intention");
         final JavaModuleFixtureBuilder builder = testFixtureBuilder.addModule(JavaModuleFixtureBuilder.class);
         builder.addContentRoot(myFixture.getTempDirPath()).addSourceRoot("");
+        // todo: remove when migrating to src/java folders
+        // checkResultByFile reads the expected file from testData/ via the local FS — allow the root in tests
+        com.intellij.openapi.vfs.newvfs.impl.VfsRootAccess.allowRootAccess(
+                getTestRootDisposable(), new java.io.File("testData").getAbsolutePath());
         myFixture.setUp();
     }
 

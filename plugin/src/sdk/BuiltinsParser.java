@@ -6,10 +6,11 @@ import com.intellij.psi.util.PsiTreeUtil;
 import com.intellij.testFramework.LightVirtualFile;
 import com.siberika.idea.pascal.PascalFileType;
 import com.siberika.idea.pascal.lang.psi.PascalModule;
-import org.apache.xmlbeans.impl.common.IOUtil;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.file.Files;
 
 /**
 * Author: George Bakhtadze
@@ -18,14 +19,19 @@ import java.io.InputStream;
 public class BuiltinsParser {
 
     public static final String UNIT_NAME_BUILTINS = "$builtins.pas";
-    private static LightVirtualFile BUILTINS = prepareBuiltins();
+    private static final LightVirtualFile BUILTINS = prepareBuiltins();
 
     private static LightVirtualFile prepareBuiltins() {
-        LightVirtualFile res = new LightVirtualFile(UNIT_NAME_BUILTINS, PascalFileType.INSTANCE, "Error occured while preparing builtins");
-        InputStream data = BuiltinsParser.class.getResourceAsStream("/builtins.pas");
-        try {
-            IOUtil.copyCompletely(data, res.getOutputStream(null));
+        LightVirtualFile res = new LightVirtualFile(UNIT_NAME_BUILTINS, PascalFileType.INSTANCE, "Error occurred while preparing builtins");
+        try (InputStream data = BuiltinsParser.class.getResourceAsStream("/builtins.pas")) {
+            try (OutputStream out = res.getOutputStream(null)) {
+                if (data != null) {
+                    data.transferTo(out);
+                }
+            } catch (IOException e) {
+            }
         } catch (IOException e) {
+            throw new RuntimeException(e);
         }
         return res;
     }
