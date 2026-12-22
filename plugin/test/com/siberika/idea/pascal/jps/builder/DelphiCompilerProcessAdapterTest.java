@@ -32,14 +32,15 @@ public class DelphiCompilerProcessAdapterTest {
 
     @Test
     public void processLine() throws Exception {
-        adapter.processLine(messager, "c:\\srv\\test.pas(15) Error: E2003 Undeclared identifier");
+        adapter.processLine(messager, "C:\\srv\\test.pas(15) Error: E2003 Undeclared identifier");
         ArgumentCaptor<CompilerMessage> argument = ArgumentCaptor.forClass(CompilerMessage.class);
         verify(context).processMessage(argument.capture());
         assertEquals(BuildMessage.Kind.ERROR, argument.getValue().getKind());
         assertEquals("Undeclared identifier", argument.getValue().getMessageText());
         assertEquals(15, argument.getValue().getLine());
         assertEquals(-1, argument.getValue().getColumn());
-        assertEquals("c:\\srv\\test.pas", argument.getValue().getSourcePath());
+        // CompilerMessage normalizes sourcePath to system-independent form in 263+
+        assertEquals("C:/srv/test.pas", argument.getValue().getSourcePath());
     }
 
     @Test
